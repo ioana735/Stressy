@@ -2,7 +2,7 @@
 
 **An exam-focused study planner and tracker for students, built with Flutter.**
 
-> 🚧 In active development — public App Store release coming soon.
+> 🚧 In active development — release on the App Store and Google Play coming soon.
 
 Add your exams, and Stressy builds a daily study plan for each one, times your study sessions, tracks your grades and keeps you on schedule with reminders. Everything runs **locally on the device**: no account, no backend.
 
@@ -38,7 +38,7 @@ Add your exams, and Stressy builds a daily study plan for each one, times your s
 | Persistence | `shared_preferences` (local JSON, with model migration) |
 | Notifications | `flutter_local_notifications`, `timezone`, `flutter_timezone` |
 | UI | Material 3, custom neumorphic "Silk" theme, Plus Jakarta Sans, `table_calendar` |
-| Platforms | iOS (native build), web |
+| Platforms | iOS, Android, web (one Flutter codebase) |
 
 ## Architecture
 
@@ -66,7 +66,7 @@ flutter run
 flutter test
 ```
 
-To install on a physical iPhone, use `scripts/deploy_iphone.sh`. For App Store publishing steps, see [PUBLICARE_APPSTORE.md](PUBLICARE_APPSTORE.md).
+To install on a physical iPhone, use `scripts/deploy_iphone.sh`. Publishing guides: [App Store](PUBLICARE_APPSTORE.md) · [Google Play](PUBLICARE_GOOGLEPLAY.md).
 
 ## Author
 
