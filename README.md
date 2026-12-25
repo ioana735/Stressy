@@ -28,6 +28,7 @@ Add your exams, and Stressy builds a daily study plan for each one, times your s
 - Local notifications at user-chosen times, a streak warning and exam reminders (timezone-aware)
 - Export all exams and study blocks to the phone calendar (**.ics**)
 - Dark mode, local backup export / import
+- Available in **English and Romanian**: follows the phone's language, or pick one in Settings
 
 ## Tech stack
 
@@ -38,6 +39,7 @@ Add your exams, and Stressy builds a daily study plan for each one, times your s
 | Persistence | `shared_preferences` (local JSON, with model migration) |
 | Notifications | `flutter_local_notifications`, `timezone`, `flutter_timezone` |
 | UI | Material 3, custom neumorphic "Silk" theme, Plus Jakarta Sans, `table_calendar` |
+| Localization | Flutter `gen-l10n` with ARB files (English, Romanian) |
 | Platforms | iOS, Android, web (one Flutter codebase) |
 
 ## Architecture
@@ -50,10 +52,11 @@ lib/
 │                      # grades, .ics export, session runner (timer engine)
 ├── data/              # storage and notification services
 ├── state/             # TrackerController (Riverpod)
+├── l10n/              # English and Romanian texts (ARB) + generated localizations
 ├── screens/           # Dashboard, Plan, Grades, Stats, Settings
 ├── widgets/           # goal ring, weekly chart, plan tiles, celebration dialog
 └── theme/             # Silk light / dark palette
-test/                  # 58 tests: unit, widget and end-to-end flow tests
+test/                  # 67 tests: unit, widget and end-to-end flow tests
 ```
 
 Business logic lives in pure static services with no I/O, so it can be fully unit-tested independently of the UI.
