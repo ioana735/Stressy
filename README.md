@@ -1,44 +1,73 @@
-# Stressy 🐣
+# Stressy 📚
 
-Un *tamagotchi atipic* pentru studenti, construit cu **Flutter + Flame**. Ai grija
-de Stressy balansandu-i nevoile (Energie, Focus) cu propriile tale sesiuni reale
-de invatat (Pomodoro). Totul ruleaza **local**, fara backend.
+**An exam-focused study planner and tracker for students, built with Flutter.**
 
-## Cum functioneaza
-- **Energie** si **Focus** scad in timp (decay bazat pe timp real, chiar si cu app-ul inchis).
-- Pornesti o **sesiune de studiu** (25 min) -> Stressy intra in modul "focus".
-- La final esti recompensat: **+Knowledge**, focus refacut, confetti 🎉.
-- **Knowledge** = progresul tau real (XP), nu scade niciodata -> nivele si outfit-uri.
+> 🚧 In active development — release on the App Store and Google Play coming soon.
 
-## Mecanici de retentie
-1. 🔥 **Streak zilnic** – zile consecutive cu cel putin o sesiune.
-2. 👕 **Outfit-uri** – deblocate prin ore totale de studiu (5h, 20h, 50h, 100h).
-3. 🌅 **Bonus zilnic** – prima sesiune a zilei da x1.5 XP.
+Add your exams, and Stressy builds a daily study plan for each one, times your study sessions, tracks your grades and keeps you on schedule with reminders. Everything runs **locally on the device**: no account, no backend.
 
-## Structura
+## Features
+
+**Plan**
+- Exam calendar (exam / test / other, written / oral) with a color per exam
+- Auto-generated daily study plan for each exam, using one of two styles: **even** (spaced repetition) or **intensive** (more time closer to the exam)
+- Daily tasks with checkboxes, quantitative targets (e.g. pages) and notes
+
+**Study**
+- Focus sessions in **timer** or **stopwatch** mode, with optional Pomodoro breaks
+- Switch subjects mid-session without stopping the clock; only work time is counted
+- Wall-clock based timer, so it stays accurate when the screen is off or the app is in the background
+- Manual session entry
+
+**Track**
+- Dashboard with a progress ring toward the daily goal, streak and weekly chart
+- Grades: high-school mode (arithmetic average) or university mode (credits, component percentages, **credit-weighted average**) per year and semester
+- Exam results feed grades automatically; stats show pass rate and the subjects that need more work
+
+**Stay on schedule**
+- Local notifications at user-chosen times, a streak warning and exam reminders (timezone-aware)
+- Export all exams and study blocks to the phone calendar (**.ics**)
+- Dark mode, local backup export / import
+
+## Tech stack
+
+| Area | Technology |
+|---|---|
+| Framework | Flutter, Dart 3 |
+| State management | Riverpod (`StateNotifier`) |
+| Persistence | `shared_preferences` (local JSON, with model migration) |
+| Notifications | `flutter_local_notifications`, `timezone`, `flutter_timezone` |
+| UI | Material 3, custom neumorphic "Silk" theme, Plus Jakarta Sans, `table_calendar` |
+| Platforms | iOS, Android, web (one Flutter codebase) |
+
+## Architecture
+
 ```
 lib/
-├── main.dart                # entry + ProviderScope
-├── models/                  # StressyModel (decay/recompense), Outfit
-├── game/                    # Flame: StressyGame + components/
-├── logic/                   # StudyTimer (Pomodoro), StreakService
-├── data/                    # StorageService, NotificationService
-├── state/                   # StressyController (Riverpod StateNotifier)
-├── screens/                 # HomeScreen, WardrobeScreen
-└── widgets/                 # StatBar, StudyButton
-test/                        # teste unitare pentru decay + streak
+├── main.dart          # app entry, service injection via ProviderScope overrides
+├── models/            # Exam, StudySession, PlannedBlock, SubjectGrade, settings (JSON + migration)
+├── logic/             # pure, UI-free services: plan generation, stats, streaks,
+│                      # grades, .ics export, session runner (timer engine)
+├── data/              # storage and notification services
+├── state/             # TrackerController (Riverpod)
+├── screens/           # Dashboard, Plan, Grades, Stats, Settings
+├── widgets/           # goal ring, weekly chart, plan tiles, celebration dialog
+└── theme/             # Silk light / dark palette
+test/                  # 58 tests: unit, widget and end-to-end flow tests
 ```
 
-## Rulare
+Business logic lives in pure static services with no I/O, so it can be fully unit-tested independently of the UI.
+
+## Running locally
+
 ```bash
 flutter pub get
 flutter run
 flutter test
 ```
 
-## Note
-- Stressy e desenat **procedural** (vezi `stressy_component.dart`) ca sa ruleze
-  fara asset-uri. Pune sprite sheet-uri in `assets/images/` si comuta pe
-  `SpriteAnimationGroup` (instructiuni in comentariile componentei).
-- Notificarile programate la ora exacta necesita pachetul `timezone` + `zonedSchedule`.
-```
+To install on a physical iPhone, use `scripts/deploy_iphone.sh`. Publishing guides: [App Store](PUBLICARE_APPSTORE.md) · [Google Play](PUBLICARE_GOOGLEPLAY.md).
+
+## Author
+
+Ioana Nițan — [GitHub](https://github.com/ioana735) · [LinkedIn](https://www.linkedin.com/in/ioana-nitan-b28ab9351/)
