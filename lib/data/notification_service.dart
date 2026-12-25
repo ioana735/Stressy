@@ -15,6 +15,7 @@ class NotificationService {
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
   bool _ready = false;
+  bool? _permissionGranted;
 
   // ID-uri fixe ca sa putem rescrie/anula reminderele.
   static const _idDaily = 100; // remindere zilnice: 100..149
@@ -28,7 +29,13 @@ class NotificationService {
       importance: Importance.high,
       priority: Priority.high,
     ),
-    iOS: DarwinNotificationDetails(),
+    // fara astea, iOS NU arata notificarea cat timp aplicatia e deschisa
+    // (exact cazul butonului "Test notificare").
+    iOS: DarwinNotificationDetails(
+      presentAlert: true,
+      presentBadge: true,
+      presentSound: true,
+    ),
   );
 
   Future<void> init() async {
@@ -41,27 +48,34 @@ class NotificationService {
     } catch (_) {
       // fallback: ramane default
     }
-    const android = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const android = AndroidInitializationSettings('ic_notification');
     const ios = DarwinInitializationSettings(
       requestAlertPermission: true,
       requestBadgePermission: true,
       requestSoundPermission: true,
+      defaultPresentAlert: true,
+      defaultPresentBadge: true,
+      defaultPresentSound: true,
     );
     await _plugin.initialize(
         const InitializationSettings(android: android, iOS: ios));
 
     // cere permisiuni (Android 13+ / iOS)
-    await _plugin
+    final androidGranted = await _plugin
         .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin>()
         ?.requestNotificationsPermission();
-    await _plugin
+    final iosGranted = await _plugin
         .resolvePlatformSpecificImplementation<
             IOSFlutterLocalNotificationsPlugin>()
         ?.requestPermissions(alert: true, badge: true, sound: true);
+    _permissionGranted = androidGranted ?? iosGranted;
 
     _ready = true;
   }
+
+  /// null = necunoscut (web / inca neinitializat), altfel true/false.
+  bool? get permissionGranted => _permissionGranted;
 
   /// (Re)programeaza toate reminderele pe baza setarilor.
   /// [studiedToday] / [streak] influenteaza mementourile conditionate.

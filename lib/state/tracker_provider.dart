@@ -403,7 +403,7 @@ class TrackerController extends StateNotifier<TrackerState> {
 
   Future<void> testNotification() async {
     await _notifications.showNow(
-        'Test reminder 🔔', 'Așa vor arăta mementourile.');
+        'Test reminder 🔔', 'Așa vor arăta reminderele.');
     await _notifications.scheduleTest(seconds: 10);
   }
 }

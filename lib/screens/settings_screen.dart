@@ -253,12 +253,16 @@ class SettingsView extends ConsumerWidget {
         NeuButton(
           onTap: () async {
             await ctrl.testNotification();
+            final granted = ref.read(notificationProvider).permissionGranted;
             if (context.mounted) {
+              final msg = kIsWeb
+                  ? 'Pe web notificările nu apar — testează pe telefon.'
+                  : granted == false
+                      ? '🚫 Permisiunea e blocată — activeaz-o din Settings → Notifications → Stressy.'
+                      : '🔔 Vine în 10 secunde (poți închide app-ul).';
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                 behavior: SnackBarBehavior.floating,
-                content: Text(kIsWeb
-                    ? 'Pe web notificările nu apar — testează pe telefon.'
-                    : '🔔 Trimisă acum + una în 10 secunde (poți închide app-ul).'),
+                content: Text(msg),
               ));
             }
           },

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:stressy/data/notification_service.dart';
 import 'package:stressy/data/storage_service.dart';
@@ -15,7 +14,6 @@ import 'package:stressy/state/tracker_provider.dart';
 ///  - overflow-uri de layout (Setari, Plan, Note) descoperite prin acest test
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  GoogleFonts.config.allowRuntimeFetching = false;
 
   Future<void> pumpApp(WidgetTester tester) async {
     tester.view.physicalSize = const Size(390 * 3, 844 * 3);

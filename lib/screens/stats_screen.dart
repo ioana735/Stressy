@@ -182,11 +182,13 @@ class _PassRateCard extends StatelessWidget {
                       color: color,
                       height: 1)),
               const SizedBox(width: 12),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Text('$passed din $total materii',
-                    style: TextStyle(
-                        fontSize: 14, color: Silk.onSurfaceVar)),
+              Flexible(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text('$passed din $total materii',
+                      style: TextStyle(
+                          fontSize: 14, color: Silk.onSurfaceVar)),
+                ),
               ),
             ],
           ),

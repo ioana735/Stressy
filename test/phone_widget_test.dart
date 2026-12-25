@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:stressy/data/notification_service.dart';
 import 'package:stressy/data/storage_service.dart';
@@ -12,7 +11,6 @@ import 'package:stressy/state/tracker_provider.dart';
 /// din ecran) e raportat ca eroare de framework si pica testul.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  GoogleFonts.config.allowRuntimeFetching = false;
 
   Future<void> pumpApp(WidgetTester tester) async {
     // ecran de telefon (iPhone ~390x844)

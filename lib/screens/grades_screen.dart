@@ -148,10 +148,14 @@ class _GradesViewState extends ConsumerState<GradesView> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(children: [
-                              Text(g.subject,
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      color: Silk.onSurface)),
+                              Flexible(
+                                child: Text(g.subject,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        color: Silk.onSurface)),
+                              ),
                               if (fromExam) ...[
                                 const SizedBox(width: 6),
                                 Icon(Icons.link,
@@ -168,6 +172,7 @@ class _GradesViewState extends ConsumerState<GradesView> {
                           ],
                         ),
                       ),
+                      const SizedBox(width: 10),
                       Text(
                         g.finalGrade == null
                             ? '—'
@@ -177,16 +182,17 @@ class _GradesViewState extends ConsumerState<GradesView> {
                             fontWeight: FontWeight.w800,
                             color: Silk.primary),
                       ),
-                      if (!fromExam)
-                        GestureDetector(
-                          onTap: () => ctrl.deleteGrade(g),
-                          behavior: HitTestBehavior.opaque,
-                          child: Padding(
-                            padding: const EdgeInsets.only(left: 10),
-                            child: Icon(Icons.delete_outline,
-                                size: 20, color: Silk.onSurfaceVar),
-                          ),
+                      GestureDetector(
+                        onTap: () => fromExam
+                            ? _deleteExamGroup(ctrl, g)
+                            : ctrl.deleteGrade(g),
+                        behavior: HitTestBehavior.opaque,
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 10),
+                          child: Icon(Icons.delete_outline,
+                              size: 20, color: Silk.onSurfaceVar),
                         ),
+                      ),
                     ],
                   ),
                 ),
@@ -242,6 +248,36 @@ class _GradesViewState extends ConsumerState<GradesView> {
                 .toLowerCase() ==
             key)
         .toList();
+  }
+
+  /// Sterge toate examenele din spatele unei note grupate (cu confirmare,
+  /// fiindca dispare si din Plan, nu doar din Note).
+  Future<void> _deleteExamGroup(TrackerController ctrl, SubjectGrade g) async {
+    final exams = _examsFor(g);
+    if (exams.isEmpty) return;
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        backgroundColor: Silk.bg,
+        title: Text('Ștergi „${g.subject}"?'),
+        content: Text(exams.length > 1
+            ? 'Toate cele ${exams.length} examene legate de această materie dispar din Plan și din Note, definitiv.'
+            : 'Examenul și nota lui dispar din Plan și din Note, definitiv.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text('Anulează')),
+          TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text('Șterge',
+                  style: TextStyle(color: const Color(0xFFE5484D)))),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+    for (final e in exams) {
+      await ctrl.deleteExam(e);
+    }
   }
 
   Future<void> _editExamGrades(TrackerController ctrl, SubjectGrade g) async {

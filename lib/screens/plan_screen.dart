@@ -67,6 +67,7 @@ class _PlanViewState extends ConsumerState<PlanView> {
         Neu(
           padding: const EdgeInsets.all(8),
           child: TableCalendar(
+            locale: 'ro',
             firstDay: DateTime.now().subtract(const Duration(days: 365)),
             lastDay: DateTime.now().add(const Duration(days: 365)),
             focusedDay: _focusedMonth,
@@ -214,8 +215,12 @@ class _PlanViewState extends ConsumerState<PlanView> {
                                     fontWeight: FontWeight.w700,
                                     color: Silk.onSurface)),
                             Text(
-                                '${e.kindLabel}${e.format != ExamFormat.none ? " • ${e.format.label}" : ""} · ${_fmtDate(e.dateTime)} ${_fmtTime(e.dateTime)}',
+                                '${e.kindLabel}${e.format != ExamFormat.none ? " • ${e.format.label}" : ""}',
                                 overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                    fontSize: 12, color: Silk.onSurfaceVar)),
+                            // pe rand separat, ca sa nu se taie pe ecrane inguste
+                            Text('${_fmtDate(e.dateTime)}, ${_fmtTime(e.dateTime)}',
                                 style: TextStyle(
                                     fontSize: 12, color: Silk.onSurfaceVar)),
                           ],
@@ -318,14 +323,24 @@ class _PlanViewState extends ConsumerState<PlanView> {
       stamp: DateTime.now(),
       reminderHour: state.settings.primaryHour,
     );
-    final ok =
-        await downloadText('stressy_examene.ics', ics, 'text/calendar');
-    if (mounted) {
+    // iPad-ul are nevoie de un punct de ancorare pentru fereastra de share
+    final box = context.findRenderObject() as RenderBox?;
+    final origin = box == null || !box.hasSize
+        ? null
+        : Rect.fromCenter(
+            center: box.localToGlobal(box.size.center(Offset.zero)),
+            width: 1,
+            height: 1);
+    final result = await downloadText(
+        'stressy_examene.ics', ics, 'text/calendar',
+        origin: origin);
+    // pe telefon, fereastra de share e deja feedback
+    if (mounted && result != ExportResult.shared) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         behavior: SnackBarBehavior.floating,
-        content: Text(ok
+        content: Text(result == ExportResult.downloaded
             ? 'Calendar descărcat — deschide-l ca să-l adaugi 📅'
-            : 'Exportul în calendar merge pe web/telefon.'),
+            : 'Nu am putut exporta calendarul. Încearcă din nou.'),
       ));
     }
   }

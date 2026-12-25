@@ -5,7 +5,7 @@
     "display": "standalone",
     "background_color": "#6366F1",
     "theme_color": "#6366F1",
-    "description": "A new Flutter project.",
+    "description": "Planifică examenele, urmărește orele de studiu și notele.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

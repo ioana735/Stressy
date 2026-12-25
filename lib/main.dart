@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'data/notification_service.dart';
 import 'data/storage_service.dart';
@@ -37,6 +37,7 @@ class StressyApp extends ConsumerWidget {
 
     final base = ThemeData(
       useMaterial3: true,
+      fontFamily: 'PlusJakartaSans',
       brightness: darkMode ? Brightness.dark : Brightness.light,
       colorSchemeSeed: Silk.primary,
       scaffoldBackgroundColor: Silk.bg,
@@ -44,9 +45,10 @@ class StressyApp extends ConsumerWidget {
     return MaterialApp(
       title: 'Stressy',
       debugShowCheckedModeBanner: false,
-      theme: base.copyWith(
-        textTheme: GoogleFonts.plusJakartaSansTextTheme(base.textTheme),
-      ),
+      theme: base,
+      locale: const Locale('ro'),
+      supportedLocales: const [Locale('ro')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: const RootScreen(),
     );
   }
