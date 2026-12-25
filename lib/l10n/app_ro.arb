@@ -1,0 +1,417 @@
+{
+  "@@locale": "ro",
+  "navDashboard": "Dashboard",
+  "navPlan": "Plan",
+  "navGrades": "Note",
+  "navStats": "Stats",
+  "save": "Salvează",
+  "cancel": "Anulează",
+  "delete": "Șterge",
+  "add": "Adaugă",
+  "done": "Gata",
+  "today": "Azi",
+  "todayCaps": "AZI",
+  "tomorrow": "Mâine",
+  "yesterday": "Ieri",
+  "past": "trecut",
+  "dayCount": "{n, plural, one{1 zi} few{{n} zile} other{{n} de zile}}",
+  "@dayCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "inDays": "{n, plural, one{în 1 zi} few{în {n} zile} other{în {n} de zile}}",
+  "@inDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "exams": "Examene",
+  "sessionSaved": "Sesiune salvată: {duration} ✅",
+  "@sessionSaved": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "nowStudying": "Acum studiezi: {subject} 📚",
+  "@nowStudying": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "studying": "Studiezi: {subject}",
+  "@studying": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "generalSubject": "general",
+  "breakTitle": "Pauză! ☕",
+  "breakOverTitle": "Pauza s-a încheiat 📚",
+  "breakBody": "Odihnește-te puțin.",
+  "breakOverBody": "Înapoi la treabă — hai că poți!",
+  "breakSnack": "☕ Pauză! Odihnește-te.",
+  "breakOverSnack": "📚 Pauza s-a încheiat — înapoi la treabă!",
+  "sessionFinished": "Sesiune terminată! 🎉 ({duration})",
+  "@sessionFinished": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "goalReached": "Felicitări! Ți-ai atins obiectivul de azi. 🎉",
+  "goalProgress": "Concentrează-te. Ești la {pct}% din obiectivul zilnic.",
+  "@goalProgress": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "switchAction": "• Schimbă",
+  "streak": "Streak",
+  "total": "Total",
+  "weeklyProgress": "Progres săptămânal",
+  "pctOfGoal": "{pct}% obiectiv",
+  "@pctOfGoal": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "goalPicker": "🎯 Obiectiv:",
+  "seeAll": "Vezi tot",
+  "studyPerDay": "{hours}h/zi de studiu",
+  "@studyPerDay": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "noPlanWarning": "⚠️ Fără plan — apasă să faci unul",
+  "todayTodo": "Azi ai de făcut",
+  "outsidePlan": "În afara planului",
+  "startStudying": "ÎNCEPE SĂ ÎNVEȚI",
+  "breakTimer": "PAUZĂ • {time}",
+  "@breakTimer": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "stopTimer": "STOP • {time}",
+  "@stopTimer": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "studySession": "Sesiune de studiu",
+  "subjectOptional": "MATERIE (opțional)",
+  "sessionSubjectHint": "ex. Matematică, Programare...",
+  "fromTodaysPlan": "Din planul de azi:",
+  "howStudy": "CUM VREI SĂ ÎNVEȚI?",
+  "timer": "Timer",
+  "timerDesc": "Numărătoare inversă până termini timpul ales",
+  "stopwatch": "Cronometru",
+  "stopwatchDesc": "Numără în sus — te oprești când vrei",
+  "howMuchStudied": "CÂT AI STUDIAT?",
+  "howLong": "CÂT TIMP?",
+  "hours": "Ore",
+  "minutes": "Minute",
+  "breaks": "Pauze",
+  "workFor": "Lucrezi",
+  "breakFor": "Pauză",
+  "startSession": "Începe sesiunea",
+  "switchTo": "Pe ce comuți?",
+  "todaysTasks": "Task-urile de azi:",
+  "now": "acum",
+  "orTypeSubject": "Sau scrie o materie:",
+  "switchSubjectHint": "ex. Română",
+  "switchButton": "Comută",
+  "planSubtitle": "Planifică-ți din timp ce și cât studiezi.",
+  "calendarLegend": "● Fiecare punct colorat = un examen",
+  "addExam": "Adaugă examen",
+  "editExam": "Editează examen",
+  "noExams": "Pune-ți examenele pe calendar.",
+  "noBlocks": "Niciun bloc planificat pentru această zi.",
+  "calendarDownloaded": "Calendar descărcat — deschide-l ca să-l adaugi 📅",
+  "calendarExportFailed": "Nu am putut exporta calendarul. Încearcă din nou.",
+  "examUpdated": "Examen actualizat ✏️",
+  "examAdded": "Examen adăugat 📅",
+  "subjectOrName": "MATERIE / NUME",
+  "examNameHint": "ex. Analiză Matematică",
+  "typeCaps": "TIP",
+  "customKindHint": "Scrie tu (ex. Prezentare, Laborator...)",
+  "formatCaps": "FORMĂ",
+  "colorCaps": "CULOARE",
+  "random": "Random",
+  "dateCaps": "DATA",
+  "timeCaps": "ORA",
+  "makePlan": "Fă-mi un plan de învățat",
+  "hoursPerDay": "Ore pe zi:",
+  "startStudyFrom": "ÎNCEP SĂ ÎNVĂȚ DIN",
+  "dailyTask": "CE AI DE FĂCUT ÎN FIECARE ZI (opțional)",
+  "dailyTaskHint": "ex. Cap. 3-5 + exerciții",
+  "showsInGrades": "APARE LA NOTE",
+  "groupingInfo": "Se grupează automat cu alte examene care au exact același nume mai sus.",
+  "yearCaps": "AN",
+  "semesterCaps": "SEMESTRU",
+  "creditsCaps": "CREDITE",
+  "weightCaps": "CÂT CONTEAZĂ ÎN NOTĂ",
+  "averageInfo": "Media se calculează aritmetic din toate notele.",
+  "gradeIfAny": "Nota (dacă ai luat-o):",
+  "gradeExample": "ex. 9.50",
+  "saveChanges": "Salvează modificările",
+  "saveExam": "Salvează examenul",
+  "deleteExamButton": "🗑️  Șterge examenul",
+  "kindExam": "Examen",
+  "kindTest": "Test",
+  "kindOther": "Altele",
+  "formatWritten": "Scris",
+  "formatOral": "Oral",
+  "styleSpaced": "Distribuit",
+  "styleCramming": "Intensiv",
+  "styleSpacedDesc": "Cam la fel în fiecare zi — constant, cu revizuiri.",
+  "styleCrammingDesc": "Mai puțin la început, tot mai mult aproape de examen.",
+  "manuallyChecked": "Bifat manual",
+  "gradesTitle": "Note",
+  "manualGrade": "Notă manuală",
+  "gradesMode": "Mod: {mode} · schimbă din Setări",
+  "@gradesMode": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "university": "Facultate",
+  "highSchool": "Liceu",
+  "gradesLegend": "🔗 = notă din examen (adăugată din Plan) · restul le adaugi manual aici",
+  "all": "Toate",
+  "yearSemester": "An {year} · Sem {semester}",
+  "@yearSemester": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "semester": {
+        "type": "int"
+      }
+    }
+  },
+  "weightedAverage": "Media ponderată (credite)",
+  "overallAverage": "Media generală",
+  "creditCount": "{n, plural, one{1 credit} few{{n} credite} other{{n} de credite}}",
+  "@creditCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "addFirstGrade": "Adaugă prima materie cu nota ta.",
+  "fromPlan": "{details} · din Plan",
+  "@fromPlan": {
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "componentCount": "{n, plural, one{1 componentă} few{{n} componente} other{{n} de componente}}",
+  "@componentCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteQuestion": "Ștergi „{name}\"?",
+  "@deleteQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteExamGroup": "{n, plural, one{Examenul și nota lui dispar din Plan și din Note, definitiv.} few{Toate cele {n} examene legate de această materie dispar din Plan și din Note, definitiv.} other{Toate cele {n} de examene legate de această materie dispar din Plan și din Note, definitiv.}}",
+  "@deleteExamGroup": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "component": "Componentă",
+  "editGrade": "Editează nota",
+  "addGradeTitle": "Adaugă notă",
+  "addGradeButton": "Adaugă nota",
+  "subjectCaps": "MATERIE",
+  "gradeSubjectHint": "ex. Matematică",
+  "subjectRequired": "Completează materia ca să salvezi nota.",
+  "year": "An",
+  "credits": "Credite",
+  "subjectGrades": "Notele la această materie",
+  "subjectAverageInfo": "Media materiei = media aritmetică a notelor.",
+  "gradeFromComponents": "Notă din componente (%)",
+  "gradeColon": "Nota:",
+  "totalPct": "Total: {pct}%",
+  "@totalPct": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "name": "Nume",
+  "grade": "Notă",
+  "gradesFor": "Note — {subject}",
+  "@gradesFor": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "examGradesInfo": "Nume, notă și procent — editabile direct de aici.",
+  "settings": "Setări",
+  "settingsSubtitle": "Gestionează obiectivele și reminderele zilnice.",
+  "appearanceCaps": "ASPECT",
+  "darkMode": "Mod întunecat",
+  "languageCaps": "LIMBĂ",
+  "languageAuto": "Automat",
+  "dailyGoalCaps": "OBIECTIV ZILNIC",
+  "goalTip": "Un obiectiv realist te ajută să menții focusul fără burnout.",
+  "gradeModeCaps": "MOD NOTE",
+  "remindersCaps": "REMINDERE",
+  "reminderTimes": "Orele la care vrei notificări",
+  "reminderInfo": "Primești câte o notificare în fiecare zi, la orele alese. Poți pune câte vrei.",
+  "noReminders": "Nicio oră — apasă „Adaugă\".",
+  "streakWarning": "Avertizare streak",
+  "streakWarningDesc": "Când streak-ul e pe cale să expire (21:30)",
+  "testWeb": "Pe web notificările nu apar — testează pe telefon.",
+  "testBlocked": "🚫 Permisiunea e blocată — activeaz-o din Settings → Notifications → Stressy.",
+  "testComing": "🔔 Vine în 10 secunde (poți închide app-ul).",
+  "testNotification": "Test notificare",
+  "remindersPhoneOnly": "⚠️ Reminderele funcționează doar pe telefon (Android/iOS), nu pe web.",
+  "backupCaps": "BACKUP DATE",
+  "backupInfo": "Salvează un backup înainte să ștergi/reinstalezi aplicația. Datele nu se sincronizează automat.",
+  "exportData": "Exportă datele",
+  "importData": "Importă datele",
+  "backupCopied": "Backup copiat ✅",
+  "backupCopiedInfo": "Am copiat backup-ul în clipboard. Lipește-l undeva sigur (Notițe, email, mesaj către tine). Ca să restaurezi, apeși „Importă datele\" și lipești textul.",
+  "importBackup": "Importă backup",
+  "importWarning": "Lipește aici backup-ul salvat. ⚠️ Va înlocui datele actuale.",
+  "pasteBackup": "Lipește backup-ul...",
+  "import": "Importă",
+  "importOk": "Datele au fost restaurate! 🎉",
+  "importFailed": "Backup invalid — verifică textul.",
+  "statsTitle": "Statistici",
+  "overallCaps": "PERFORMANȚĂ GENERALĂ",
+  "totalFocusCaps": "TIMP TOTAL DE FOCUS",
+  "activeDaysCaps": "ZILE ACTIVE",
+  "bestDayCaps": "CEA MAI BUNĂ ZI",
+  "studyMore": "Ai nevoie să înveți mai mult la",
+  "passAll": "Perfect! Le-ai trecut pe toate. 🏆",
+  "passGood": "Bravo! Te descurci bine. 💪",
+  "passLow": "Nu renunța — urmează mai bine. 💜",
+  "passRateCaps": "PROMOVABILITATE",
+  "passedOf": "{total, plural, one{{passed} din 1 materie} few{{passed} din {total} materii} other{{passed} din {total} de materii}}",
+  "@passedOf": {
+    "placeholders": {
+      "passed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "resultLabel": "rezultat",
+  "congrats": "Felicitări! 🎉",
+  "itsOk": "O să fie bine!",
+  "examPassed": "Ai trecut examenul! Munca ta a dat roade. 🌟",
+  "examFailed": "Nu-i nimic — data viitoare reușești. Fiecare încercare te face mai bun. 💜",
+  "thanks": "Mulțumesc! 🎊",
+  "moveOn": "Merg mai departe",
+  "channelName": "Remindere de studiu",
+  "channelDesc": "Notificări care îți amintesc să înveți",
+  "dailyTitle": "Timpul de studiu! 📚",
+  "dailyBody": "Hai să bifezi obiectivul de azi ({minutes} min).",
+  "@dailyBody": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "streakTitle": "Atenție la streak! 🔥",
+  "streakBody": "{n, plural, one{Ai un streak de 1 zi. Nu-l rupe acum!} few{Ai un streak de {n} zile. Nu-l rupe acum!} other{Ai un streak de {n} de zile. Nu-l rupe acum!}}",
+  "@streakBody": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "examReminderTitle": "Studiază pentru {exam} 📖",
+  "@examReminderTitle": {
+    "placeholders": {
+      "exam": {
+        "type": "String"
+      }
+    }
+  },
+  "examToday": "Azi e examenul! Mult succes! 🍀",
+  "examDaysLeft": "{n, plural, one{Mai e 1 zi până la examen.} few{Mai sunt {n} zile până la examen.} other{Mai sunt {n} de zile până la examen.}}",
+  "@examDaysLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "testNowTitle": "Test reminder 🔔",
+  "testNowBody": "Așa vor arăta reminderele.",
+  "testLaterBody": "Notificările funcționează! Hai la învățat 📚",
+  "icsExamDesc": "Examen ({format}) — mult succes!",
+  "@icsExamDesc": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "icsStudy": "Studiază: {subject}",
+  "@icsStudy": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "icsSessionFor": "Sesiune pentru {exam}.",
+  "@icsSessionFor": {
+    "placeholders": {
+      "exam": {
+        "type": "String"
+      }
+    }
+  }
+}

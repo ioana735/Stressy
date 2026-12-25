@@ -18,6 +18,9 @@ void main() {
   Future<void> pumpApp(WidgetTester tester) async {
     tester.view.physicalSize = const Size(390 * 3, 844 * 3);
     tester.view.devicePixelRatio = 3.0;
+    // testele verifica textele in romana
+    tester.platformDispatcher.localesTestValue = const [Locale('ro')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 

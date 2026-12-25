@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'data/notification_service.dart';
 import 'data/storage_service.dart';
+import 'l10n/l10n.dart';
 import 'screens/root_screen.dart';
 import 'state/tracker_provider.dart';
 import 'theme/silk.dart';
@@ -30,8 +30,8 @@ class StressyApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final darkMode =
-        ref.watch(trackerControllerProvider).settings.darkMode;
+    final settings = ref.watch(trackerControllerProvider).settings;
+    final darkMode = settings.darkMode;
     // seteaza paleta Silk inainte de a construi arborele
     Silk.dark = darkMode;
 
@@ -46,9 +46,11 @@ class StressyApp extends ConsumerWidget {
       title: 'Stressy',
       debugShowCheckedModeBanner: false,
       theme: base,
-      locale: const Locale('ro'),
-      supportedLocales: const [Locale('ro')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      // null = dupa limba telefonului (engleza daca nu e suportata)
+      locale:
+          settings.language == 'system' ? null : Locale(settings.language),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: const RootScreen(),
     );
   }

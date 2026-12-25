@@ -4,6 +4,7 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../l10n/l10n.dart';
 import '../models/exam.dart';
 import '../models/tracker_settings.dart';
 
@@ -21,17 +22,18 @@ class NotificationService {
   static const _idDaily = 100; // remindere zilnice: 100..149
   static const _idStreak = 190;
 
-  static const _details = NotificationDetails(
+  static NotificationDetails _details(AppLocalizations l10n) =>
+      NotificationDetails(
     android: AndroidNotificationDetails(
       'study_reminders',
-      'Remindere de studiu',
-      channelDescription: 'Notificari care iti amintesc sa inveti',
+      l10n.channelName,
+      channelDescription: l10n.channelDesc,
       importance: Importance.high,
       priority: Priority.high,
     ),
     // fara astea, iOS NU arata notificarea cat timp aplicatia e deschisa
     // (exact cazul butonului "Test notificare").
-    iOS: DarwinNotificationDetails(
+    iOS: const DarwinNotificationDetails(
       presentAlert: true,
       presentBadge: true,
       presentSound: true,
@@ -86,35 +88,39 @@ class NotificationService {
     List<Exam> exams = const [],
   }) async {
     if (kIsWeb || !_ready) return;
+    final l10n = l10nFor(s);
     await _plugin.cancelAll();
-    await _scheduleExams(s, exams);
+    await _scheduleExams(s, exams, l10n);
 
     // cate o notificare zilnica pentru fiecare ora aleasa de user
     var id = _idDaily;
     for (final t in s.reminderTimes) {
       await _scheduleDaily(
+        l10n,
         id++,
         t ~/ 60,
         t % 60,
-        'Timpul de studiu! 📚',
-        'Hai sa bifezi obiectivul de azi (${s.dailyGoalMinutes} min).',
+        l10n.dailyTitle,
+        l10n.dailyBody(s.dailyGoalMinutes),
       );
     }
 
     if (s.streakWarning && streak > 0 && !studiedToday) {
       await _scheduleDaily(
+        l10n,
         _idStreak,
         21,
         30,
-        'Atentie la streak! 🔥',
-        'Ai un streak de $streak zile. Nu-l rupe acum!',
+        l10n.streakTitle,
+        l10n.streakBody(streak),
       );
     }
   }
 
   /// Programeaza remindere zilnice pentru fiecare examen, de la [Exam.notifyFrom]
   /// pana in ziua examenului, la ora principala de reminder.
-  Future<void> _scheduleExams(TrackerSettings s, List<Exam> exams) async {
+  Future<void> _scheduleExams(
+      TrackerSettings s, List<Exam> exams, AppLocalizations l10n) async {
     final hour = s.primaryHour;
     final minute = s.primaryMinute;
     final now = tz.TZDateTime.now(tz.local);
@@ -144,12 +150,12 @@ class NotificationService {
           final daysLeft = examDay.difference(day).inDays;
           await _plugin.zonedSchedule(
             id++,
-            'Studiază pentru ${exam.name} 📖',
+            l10n.examReminderTitle(exam.name),
             daysLeft == 0
-                ? 'Azi e examenul! Mult succes! 🍀'
-                : 'Mai sunt $daysLeft ${daysLeft == 1 ? "zi" : "zile"} până la examen.',
+                ? l10n.examToday
+                : l10n.examDaysLeft(daysLeft),
             day,
-            _details,
+            _details(l10n),
             androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
             uiLocalNotificationDateInterpretation:
                 UILocalNotificationDateInterpretation.absoluteTime,
@@ -161,14 +167,14 @@ class NotificationService {
     }
   }
 
-  Future<void> _scheduleDaily(
+  Future<void> _scheduleDaily(AppLocalizations l10n,
       int id, int hour, int minute, String title, String body) async {
     await _plugin.zonedSchedule(
       id,
       title,
       body,
       _nextInstanceOf(hour, minute),
-      _details,
+      _details(l10n),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       uiLocalNotificationDateInterpretation:
           UILocalNotificationDateInterpretation.absoluteTime,
@@ -187,22 +193,23 @@ class NotificationService {
   }
 
   /// Notificare imediata (ex. test din ecranul de setari).
-  Future<void> showNow(String title, String body) async {
+  Future<void> showNow(
+      AppLocalizations l10n, String title, String body) async {
     if (kIsWeb || !_ready) return;
-    await _plugin.show(1, title, body, _details);
+    await _plugin.show(1, title, body, _details(l10n));
   }
 
   /// Programeaza o notificare de test peste [seconds] secunde (ca sa vezi ca
   /// merge chiar si cu app-ul inchis).
-  Future<void> scheduleTest({int seconds = 10}) async {
+  Future<void> scheduleTest(AppLocalizations l10n, {int seconds = 10}) async {
     if (kIsWeb || !_ready) return;
     final when = tz.TZDateTime.now(tz.local).add(Duration(seconds: seconds));
     await _plugin.zonedSchedule(
       99,
       'Stressy 🔔',
-      'Notificările funcționează! Hai la învățat 📚',
+      l10n.testLaterBody,
       when,
-      _details,
+      _details(l10n),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       uiLocalNotificationDateInterpretation:
           UILocalNotificationDateInterpretation.absoluteTime,

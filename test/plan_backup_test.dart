@@ -1,6 +1,9 @@
+import 'dart:ui' show Locale;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:stressy/data/storage_service.dart';
+import 'package:stressy/l10n/app_localizations.dart';
 import 'package:stressy/logic/ics_service.dart';
 import 'package:stressy/logic/plan_service.dart';
 import 'package:stressy/models/exam.dart';
@@ -77,6 +80,7 @@ void main() {
             examId: 'e1'),
       ];
       final ics = IcsService.examCalendar(
+        l10n: lookupAppLocalizations(const Locale('ro')),
         exam: exam,
         blocks: blocks,
         stamp: DateTime(2026, 1, 20, 10),

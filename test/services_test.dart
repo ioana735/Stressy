@@ -1,4 +1,7 @@
+import 'dart:ui' show Locale;
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:stressy/l10n/app_localizations.dart';
 import 'package:stressy/logic/ics_service.dart';
 import 'package:stressy/logic/stats_service.dart';
 import 'package:stressy/logic/streak_service.dart';
@@ -117,6 +120,7 @@ void main() {
   });
 
   group('IcsService.allExamsCalendar', () {
+    final l10n = lookupAppLocalizations(const Locale('ro'));
     final exams = [
       Exam(
           id: 'e1',
@@ -140,6 +144,7 @@ void main() {
 
     test('contine un VCALENDAR valid cu toate examenele', () {
       final ics = IcsService.allExamsCalendar(
+        l10n: l10n,
         exams: exams,
         blocks: blocks,
         stamp: DateTime(2026, 7, 26, 12),
@@ -156,6 +161,7 @@ void main() {
 
     test('lista goala produce calendar fara evenimente', () {
       final ics = IcsService.allExamsCalendar(
+        l10n: l10n,
         exams: const [],
         blocks: const [],
         stamp: DateTime(2026, 7, 26),
@@ -165,6 +171,7 @@ void main() {
 
     test('blocurile se leaga doar de examenul lor (examId)', () {
       final ics = IcsService.allExamsCalendar(
+        l10n: l10n,
         exams: [exams.first], // doar e1
         blocks: [
           ...blocks,

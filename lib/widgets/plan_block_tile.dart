@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../models/planned_block.dart';
 import '../theme/silk.dart';
 
@@ -82,7 +83,7 @@ class PlanBlockTile extends StatelessWidget {
                   if (_timeMode)
                     Text(
                         block.done && studiedMinutes < block.plannedMinutes
-                            ? 'Bifat manual'
+                            ? context.l10n.manuallyChecked
                             : '${_dur(studiedMinutes)} / ${_dur(block.plannedMinutes)}',
                         style: TextStyle(
                             fontSize: 12,

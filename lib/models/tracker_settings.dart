@@ -20,6 +20,9 @@ class TrackerSettings {
   /// Mod note: false = liceu (medie aritmetica), true = facultate (credite).
   final bool universityGrades;
 
+  /// Limba: 'system' (dupa telefon), 'ro' sau 'en'.
+  final String language;
+
   const TrackerSettings({
     this.dailyGoalMinutes = 120,
     this.reminderTimes = const [1080], // 18:00
@@ -27,6 +30,7 @@ class TrackerSettings {
     this.studyStyle = StudyStyle.spaced,
     this.darkMode = false,
     this.universityGrades = false,
+    this.language = 'system',
   });
 
   /// Ora principala (pentru remindere de examen / calendar).
@@ -42,6 +46,7 @@ class TrackerSettings {
     StudyStyle? studyStyle,
     bool? darkMode,
     bool? universityGrades,
+    String? language,
   }) =>
       TrackerSettings(
         dailyGoalMinutes: dailyGoalMinutes ?? this.dailyGoalMinutes,
@@ -50,6 +55,7 @@ class TrackerSettings {
         studyStyle: studyStyle ?? this.studyStyle,
         darkMode: darkMode ?? this.darkMode,
         universityGrades: universityGrades ?? this.universityGrades,
+        language: language ?? this.language,
       );
 
   Map<String, dynamic> toJson() => {
@@ -59,6 +65,7 @@ class TrackerSettings {
         'studyStyle': studyStyle.index,
         'darkMode': darkMode,
         'universityGrades': universityGrades,
+        'language': language,
       };
 
   factory TrackerSettings.fromJson(Map<String, dynamic> j) {
@@ -82,6 +89,9 @@ class TrackerSettings {
           .clamp(0, StudyStyle.values.length - 1)],
       darkMode: j['darkMode'] as bool? ?? false,
       universityGrades: j['universityGrades'] as bool? ?? false,
+      language: const {'ro', 'en'}.contains(j['language'])
+          ? j['language'] as String
+          : 'system',
     );
   }
 }

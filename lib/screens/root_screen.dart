@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/l10n.dart';
 import '../state/tracker_provider.dart';
 import '../theme/silk.dart';
 import 'grades_screen.dart';
@@ -46,24 +47,23 @@ class _BottomNav extends StatelessWidget {
   final ValueChanged<int> onTap;
   const _BottomNav({required this.index, required this.onTap});
 
-  static const _items = [
-    (Icons.dashboard_rounded, 'Dashboard'),
-    (Icons.event_note_rounded, 'Plan'),
-    (Icons.grade_rounded, 'Note'),
-    (Icons.history_rounded, 'Stats'),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final items = [
+      (Icons.dashboard_rounded, context.l10n.navDashboard),
+      (Icons.event_note_rounded, context.l10n.navPlan),
+      (Icons.grade_rounded, context.l10n.navGrades),
+      (Icons.history_rounded, context.l10n.navStats),
+    ];
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
       decoration: BoxDecoration(color: Silk.bg),
       child: SafeArea(
         top: false,
         child: Row(
-          children: List.generate(_items.length, (i) {
+          children: List.generate(items.length, (i) {
             final selected = i == index;
-            final (icon, label) = _items[i];
+            final (icon, label) = items[i];
             return Expanded(
               child: GestureDetector(
               onTap: () => onTap(i),

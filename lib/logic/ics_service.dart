@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 import '../models/exam.dart';
 import '../models/planned_block.dart';
 
@@ -52,6 +53,7 @@ class IcsService {
     required List<PlannedBlock> blocks,
     required DateTime stamp,
     int reminderHour = 18,
+    required AppLocalizations l10n,
   }) {
     final cal = StringBuffer()
       ..writeln('BEGIN:VCALENDAR')
@@ -64,8 +66,8 @@ class IcsService {
       uid: 'exam_${exam.id}',
       start: exam.dateTime,
       end: exam.dateTime.add(const Duration(hours: 1)),
-      summary: '${exam.kindLabel}: ${exam.name}',
-      description: 'Examen (${exam.format.label}) — mult succes!',
+      summary: '${exam.kindLabel(l10n)}: ${exam.name}',
+      description: l10n.icsExamDesc(exam.format.label(l10n)),
       stamp: stamp,
       alarmBefore: const Duration(days: 1),
     ));
@@ -79,8 +81,8 @@ class IcsService {
         uid: 'block_${b.id}',
         start: start,
         end: end,
-        summary: 'Studiază: ${b.subject}',
-        description: 'Sesiune planificată pentru ${exam.name}.',
+        summary: l10n.icsStudy(b.subject),
+        description: l10n.icsSessionFor(exam.name),
         stamp: stamp,
         alarmBefore: Duration.zero,
       ));
@@ -96,6 +98,7 @@ class IcsService {
     required List<PlannedBlock> blocks,
     required DateTime stamp,
     int reminderHour = 18,
+    required AppLocalizations l10n,
   }) {
     final cal = StringBuffer()
       ..writeln('BEGIN:VCALENDAR')
@@ -108,8 +111,8 @@ class IcsService {
         uid: 'exam_${exam.id}',
         start: exam.dateTime,
         end: exam.dateTime.add(const Duration(hours: 1)),
-        summary: '${exam.kindLabel}: ${exam.name}',
-        description: 'Examen (${exam.format.label}) — mult succes!',
+        summary: '${exam.kindLabel(l10n)}: ${exam.name}',
+        description: l10n.icsExamDesc(exam.format.label(l10n)),
         stamp: stamp,
         alarmBefore: const Duration(days: 1),
       ));
@@ -120,8 +123,8 @@ class IcsService {
           uid: 'block_${b.id}',
           start: start,
           end: start.add(Duration(minutes: b.plannedMinutes)),
-          summary: 'Studiază: ${b.subject}',
-          description: 'Sesiune pentru ${exam.name}.',
+          summary: l10n.icsStudy(b.subject),
+          description: l10n.icsSessionFor(exam.name),
           stamp: stamp,
           alarmBefore: Duration.zero,
         ));

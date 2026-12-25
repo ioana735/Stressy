@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/l10n.dart';
 import '../logic/grades_service.dart';
 import '../models/exam.dart';
 import '../models/subject_grade.dart';
@@ -40,17 +41,17 @@ class _GradesViewState extends ConsumerState<GradesView> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Note',
+            Text(context.l10n.gradesTitle,
                 style: TextStyle(
                     fontSize: 30,
                     fontWeight: FontWeight.w800,
                     color: Silk.onSurface)),
             GestureDetector(
               onTap: () => _openSheet(ctrl),
-              child: const Row(children: [
+              child: Row(children: [
                 Icon(Icons.add_circle, color: Silk.primary, size: 22),
                 SizedBox(width: 4),
-                Text('Notă manuală',
+                Text(context.l10n.manualGrade,
                     style: TextStyle(
                         color: Silk.primary, fontWeight: FontWeight.w700)),
               ]),
@@ -58,11 +59,12 @@ class _GradesViewState extends ConsumerState<GradesView> {
           ],
         ),
         const SizedBox(height: 4),
-        Text('Mod: ${_uni ? "Facultate" : "Liceu"} · schimbă din Setări',
+        Text(context.l10n.gradesMode(
+                _uni ? context.l10n.university : context.l10n.highSchool),
             style: TextStyle(fontSize: 12, color: Silk.onSurfaceVar)),
         const SizedBox(height: 4),
         Text(
-            '🔗 = notă din examen (adăugată din Plan) · restul le adaugi manual aici',
+            context.l10n.gradesLegend,
             style: TextStyle(fontSize: 11, color: Silk.onSurfaceVar)),
         const SizedBox(height: 16),
 
@@ -73,10 +75,10 @@ class _GradesViewState extends ConsumerState<GradesView> {
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: [
-                _periodPill('Toate', _period == null,
+                _periodPill(context.l10n.all, _period == null,
                     () => setState(() => _period = null)),
                 ...periods.map((p) => _periodPill(
-                    'An ${p.$1} · Sem ${p.$2}',
+                    context.l10n.yearSemester(p.$1, p.$2),
                     _period == p,
                     () => setState(() => _period = p))),
               ],
@@ -89,18 +91,18 @@ class _GradesViewState extends ConsumerState<GradesView> {
         Neu(
           child: _uni
               ? _MediaBox(
-                  label: 'Media ponderată (credite)',
+                  label: context.l10n.weightedAverage,
                   value: weighted,
                   color: Silk.violet)
               : _MediaBox(
-                  label: 'Media generală',
+                  label: context.l10n.overallAverage,
                   value: arithmetic,
                   color: Silk.primary),
         ),
         if (_uni && credits > 0) ...[
           const SizedBox(height: 8),
           Center(
-            child: Text('$credits credite',
+            child: Text(context.l10n.creditCount(credits),
                 style:
                     TextStyle(fontSize: 12, color: Silk.onSurfaceVar)),
           ),
@@ -112,7 +114,7 @@ class _GradesViewState extends ConsumerState<GradesView> {
             child: Center(
               child: Padding(
                 padding: EdgeInsets.symmetric(vertical: 12),
-                child: Text('Adaugă prima materie cu nota ta.',
+                child: Text(context.l10n.addFirstGrade,
                     style: TextStyle(color: Silk.onSurfaceVar)),
               ),
             ),
@@ -164,7 +166,7 @@ class _GradesViewState extends ConsumerState<GradesView> {
                             ]),
                             Text(
                                 fromExam
-                                    ? '${_subtitle(g)} · din Plan'
+                                    ? context.l10n.fromPlan(_subtitle(g))
                                     : _subtitle(g),
                                 style: TextStyle(
                                     fontSize: 12,
@@ -204,13 +206,13 @@ class _GradesViewState extends ConsumerState<GradesView> {
   }
 
   String _subtitle(SubjectGrade g) {
-    final parts = <String>['An ${g.year} · Sem ${g.semester}'];
+    final parts = <String>[context.l10n.yearSemester(g.year, g.semester)];
     if (g.credits > 0) parts.add('${g.credits} cr');
     if (g.simpleGrades.isNotEmpty) {
       parts.add(g.simpleGrades.map((e) => e.toStringAsFixed(
           e == e.roundToDouble() ? 0 : 2)).join(', '));
     } else if (g.components.isNotEmpty) {
-      parts.add('${g.components.length} componente');
+      parts.add(context.l10n.componentCount(g.components.length));
     }
     return parts.join(' · ');
   }
@@ -259,17 +261,15 @@ class _GradesViewState extends ConsumerState<GradesView> {
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: Silk.bg,
-        title: Text('Ștergi „${g.subject}"?'),
-        content: Text(exams.length > 1
-            ? 'Toate cele ${exams.length} examene legate de această materie dispar din Plan și din Note, definitiv.'
-            : 'Examenul și nota lui dispar din Plan și din Note, definitiv.'),
+        title: Text(context.l10n.deleteQuestion(g.subject)),
+        content: Text(context.l10n.deleteExamGroup(exams.length)),
         actions: [
           TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: Text('Anulează')),
+              child: Text(context.l10n.cancel)),
           TextButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: Text('Șterge',
+              child: Text(context.l10n.delete,
                   style: TextStyle(color: const Color(0xFFE5484D)))),
         ],
       ),
@@ -458,7 +458,7 @@ class _GradeSheetState extends State<_GradeSheet> {
         if (g != null) {
           comps.add(GradeComponent(
               name: c.nameCtrl.text.trim().isEmpty
-                  ? 'Componentă'
+                  ? context.l10n.component
                   : c.nameCtrl.text.trim(),
               grade: g,
               percent: c.percent));
@@ -491,9 +491,9 @@ class _GradeSheetState extends State<_GradeSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SheetHeader(editing ? 'Editează nota' : 'Adaugă notă'),
+            SheetHeader(editing ? context.l10n.editGrade : context.l10n.addGradeTitle),
             const SizedBox(height: 20),
-            _lbl('MATERIE'),
+            _lbl(context.l10n.subjectCaps),
             const SizedBox(height: 8),
             NeuInset(
               radius: 16,
@@ -504,14 +504,14 @@ class _GradeSheetState extends State<_GradeSheet> {
                 onChanged: (_) {
                   if (_subjectError) setState(() => _subjectError = false);
                 },
-                decoration: const InputDecoration(
-                    border: InputBorder.none, hintText: 'ex. Matematică'),
+                decoration: InputDecoration(
+                    border: InputBorder.none, hintText: context.l10n.gradeSubjectHint),
               ),
             ),
             if (_subjectError)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: Text('Completează materia ca să salvezi nota.',
+                child: Text(context.l10n.subjectRequired,
                     style: TextStyle(
                         fontSize: 11, color: const Color(0xFFE5484D))),
               ),
@@ -520,14 +520,14 @@ class _GradeSheetState extends State<_GradeSheet> {
             Row(
               children: [
                 Expanded(
-                    child: _stepper('An', _year,
+                    child: _stepper(context.l10n.year, _year,
                         (d) => setState(() => _year = (_year + d).clamp(1, 6)))),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _lbl('SEMESTRU'),
+                      _lbl(context.l10n.semesterCaps),
                       const SizedBox(height: 6),
                       Row(children: [
                         Expanded(child: _semPill(1)),
@@ -550,7 +550,7 @@ class _GradeSheetState extends State<_GradeSheet> {
             NeuButton(
               filled: true,
               onTap: _submit,
-              child: Text(editing ? 'Salvează' : 'Adaugă nota',
+              child: Text(editing ? context.l10n.save : context.l10n.addGradeButton,
                   style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
@@ -569,11 +569,11 @@ class _GradeSheetState extends State<_GradeSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Notele la această materie',
+          Text(context.l10n.subjectGrades,
               style: TextStyle(
                   fontWeight: FontWeight.w700, color: Silk.onSurface)),
           const SizedBox(height: 4),
-          Text('Media materiei = media aritmetică a notelor.',
+          Text(context.l10n.subjectAverageInfo,
               style: TextStyle(fontSize: 11, color: Silk.onSurfaceVar)),
           const SizedBox(height: 10),
           Wrap(
@@ -638,7 +638,7 @@ class _GradeSheetState extends State<_GradeSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _stepper('Credite', _credits,
+        _stepper(context.l10n.credits, _credits,
             (d) => setState(() => _credits = (_credits + d).clamp(0, 60))),
         const SizedBox(height: 16),
         Neu(
@@ -648,7 +648,7 @@ class _GradeSheetState extends State<_GradeSheet> {
               Row(
                 children: [
                   Expanded(
-                    child: Text('Notă din componente (%)',
+                    child: Text(context.l10n.gradeFromComponents,
                         style: TextStyle(
                             fontWeight: FontWeight.w700,
                             color: Silk.onSurface)),
@@ -666,7 +666,7 @@ class _GradeSheetState extends State<_GradeSheet> {
                 const SizedBox(height: 6),
                 Row(
                   children: [
-                    Text('Nota:',
+                    Text(context.l10n.gradeColon,
                         style: TextStyle(color: Silk.onSurfaceVar)),
                     const SizedBox(width: 12),
                     Expanded(
@@ -678,8 +678,8 @@ class _GradeSheetState extends State<_GradeSheet> {
                           controller: _directCtrl,
                           keyboardType: const TextInputType.numberWithOptions(
                               decimal: true),
-                          decoration: const InputDecoration(
-                              border: InputBorder.none, hintText: 'ex. 9.50'),
+                          decoration: InputDecoration(
+                              border: InputBorder.none, hintText: context.l10n.gradeExample),
                         ),
                       ),
                     ),
@@ -697,9 +697,9 @@ class _GradeSheetState extends State<_GradeSheet> {
                       onPressed: () =>
                           setState(() => _comps.add(_CompDraft('', '', 0))),
                       icon: Icon(Icons.add, size: 18),
-                      label: Text('Componentă'),
+                      label: Text(context.l10n.component),
                     ),
-                    Text('Total: $pctSum%',
+                    Text(context.l10n.totalPct(pctSum),
                         style: TextStyle(
                             fontWeight: FontWeight.w700,
                             color: pctSum == 100
@@ -788,7 +788,11 @@ class _GradeSheetState extends State<_GradeSheet> {
                 .map((k) => GestureDetector(
                       onTap: () => setState(() {
                         c.kind = k;
-                        if (k != 'Altele') c.nameCtrl.text = k;
+                        if (k != 'Altele') {
+                          c.nameCtrl.text = k;
+                        } else if (kCompKinds.contains(c.nameCtrl.text)) {
+                          c.nameCtrl.clear();
+                        }
                       }),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
@@ -798,7 +802,7 @@ class _GradeSheetState extends State<_GradeSheet> {
                           borderRadius: BorderRadius.circular(10),
                           boxShadow: c.kind == k ? null : Silk.raisedSoft(),
                         ),
-                        child: Text(k,
+                        child: Text(compKindLabel(context.l10n, k),
                             style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
@@ -818,12 +822,22 @@ class _GradeSheetState extends State<_GradeSheet> {
                   radius: 12,
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-                  child: TextField(
-                    controller: c.nameCtrl,
-                    enabled: c.kind == 'Altele',
-                    decoration: const InputDecoration(
-                        border: InputBorder.none, hintText: 'Nume'),
-                  ),
+                  // tipurile standard se salveaza cu cheia lor si se afiseaza
+                  // in limba curenta; doar "Altele" are nume scris de user
+                  child: c.kind == 'Altele'
+                      ? TextField(
+                          controller: c.nameCtrl,
+                          decoration: InputDecoration(
+                              border: InputBorder.none,
+                              hintText: context.l10n.name),
+                        )
+                      : TextField(
+                          key: ValueKey(c.kind),
+                          enabled: false,
+                          decoration: InputDecoration(
+                              border: InputBorder.none,
+                              hintText: compKindLabel(context.l10n, c.kind)),
+                        ),
                 ),
               ),
               const SizedBox(width: 6),
@@ -837,8 +851,8 @@ class _GradeSheetState extends State<_GradeSheet> {
                     controller: c.gradeCtrl,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(
-                        border: InputBorder.none, hintText: 'Notă'),
+                    decoration: InputDecoration(
+                        border: InputBorder.none, hintText: context.l10n.grade),
                   ),
                 ),
               ),
@@ -907,7 +921,10 @@ class _ExamGradesSheetState extends ConsumerState<_ExamGradesSheet> {
       .toList();
   late List<int> _percents = widget.exams.map((e) => e.weightPercent).toList();
   late List<String> _kinds = widget.exams.map((e) {
-    if (e.kindLabel == 'Test') return 'Test';
+    if (e.kind == ExamKind.test ||
+        (e.kind == ExamKind.altele && e.customLabel == 'Test')) {
+      return 'Test';
+    }
     if (e.format == ExamFormat.scris) return 'Scris';
     return 'Altele';
   }).toList();
@@ -935,7 +952,8 @@ class _ExamGradesSheetState extends ConsumerState<_ExamGradesSheet> {
         weightPercent: 20,
       ));
       _isNew.add(true);
-      _nameCtrls.add(TextEditingController(text: 'Scris'));
+      _nameCtrls.add(
+          TextEditingController(text: compKindLabel(context.l10n, 'Scris')));
       _gradeCtrls.add(TextEditingController());
       _percents.add(20);
       _kinds.add('Scris');
@@ -962,16 +980,15 @@ class _ExamGradesSheetState extends ConsumerState<_ExamGradesSheet> {
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: Silk.bg,
-        title: Text('Ștergi „${exam.name}"?'),
-        content: Text(
-            'Examenul și nota lui dispar din Plan și din Note, definitiv.'),
+        title: Text(context.l10n.deleteQuestion(exam.name)),
+        content: Text(context.l10n.deleteExamGroup(1)),
         actions: [
           TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: Text('Anulează')),
+              child: Text(context.l10n.cancel)),
           TextButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: Text('Șterge',
+              child: Text(context.l10n.delete,
                   style: TextStyle(color: const Color(0xFFE5484D)))),
         ],
       ),
@@ -1045,23 +1062,23 @@ class _ExamGradesSheetState extends ConsumerState<_ExamGradesSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SheetHeader('Note — ${widget.subject}'),
+            SheetHeader(context.l10n.gradesFor(widget.subject)),
             const SizedBox(height: 4),
             Text(
                 widget.university
-                    ? 'Nume, notă și procent — editabile direct de aici.'
-                    : 'Media se calculează aritmetic din toate notele.',
+                    ? context.l10n.examGradesInfo
+                    : context.l10n.averageInfo,
                 style: TextStyle(fontSize: 12, color: Silk.onSurfaceVar)),
             const SizedBox(height: 18),
             ..._exams.asMap().entries.map((entry) => _examRow(entry.key)),
             GestureDetector(
               onTap: _addDraft,
-              child: const Padding(
+              child: Padding(
                 padding: EdgeInsets.only(bottom: 16),
                 child: Row(children: [
                   Icon(Icons.add_circle, color: Silk.primary, size: 20),
                   SizedBox(width: 4),
-                  Text('Adaugă',
+                  Text(context.l10n.add,
                       style: TextStyle(
                           color: Silk.primary, fontWeight: FontWeight.w700)),
                 ]),
@@ -1070,7 +1087,7 @@ class _ExamGradesSheetState extends ConsumerState<_ExamGradesSheet> {
             NeuButton(
               filled: true,
               onTap: _save,
-              child: Text('Salvează',
+              child: Text(context.l10n.save,
                   style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
@@ -1097,7 +1114,9 @@ class _ExamGradesSheetState extends ConsumerState<_ExamGradesSheet> {
                 .map((k) => GestureDetector(
                       onTap: () => setState(() {
                         _kinds[i] = k;
-                        if (k != 'Altele') _nameCtrls[i].text = k;
+                        if (k != 'Altele') {
+                          _nameCtrls[i].text = compKindLabel(context.l10n, k);
+                        }
                       }),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
@@ -1108,7 +1127,7 @@ class _ExamGradesSheetState extends ConsumerState<_ExamGradesSheet> {
                           boxShadow:
                               _kinds[i] == k ? null : Silk.raisedSoft(),
                         ),
-                        child: Text(k,
+                        child: Text(compKindLabel(context.l10n, k),
                             style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
@@ -1131,8 +1150,8 @@ class _ExamGradesSheetState extends ConsumerState<_ExamGradesSheet> {
                   child: TextField(
                     controller: _nameCtrls[i],
                     enabled: _kinds[i] == 'Altele',
-                    decoration: const InputDecoration(
-                        border: InputBorder.none, hintText: 'Nume'),
+                    decoration: InputDecoration(
+                        border: InputBorder.none, hintText: context.l10n.name),
                   ),
                 ),
               ),
@@ -1148,8 +1167,8 @@ class _ExamGradesSheetState extends ConsumerState<_ExamGradesSheet> {
                     textAlign: TextAlign.center,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(
-                        border: InputBorder.none, hintText: 'Notă'),
+                    decoration: InputDecoration(
+                        border: InputBorder.none, hintText: context.l10n.grade),
                   ),
                 ),
               ),
@@ -1190,8 +1209,17 @@ class _ExamGradesSheetState extends ConsumerState<_ExamGradesSheet> {
   }
 }
 
-/// Draft mutabil pentru o componenta in editor.
+/// Tipurile de componente. Sunt chei salvate in date, deci NU se traduc;
+/// pentru afisare foloseste [compKindLabel].
 const kCompKinds = ['Scris', 'Test', 'Altele'];
+
+String compKindLabel(AppLocalizations l10n, String kind) => switch (kind) {
+      'Scris' => l10n.formatWritten,
+      'Test' => l10n.kindTest,
+      _ => l10n.kindOther,
+    };
+
+/// Draft mutabil pentru o componenta in editor.
 
 class _CompDraft {
   final TextEditingController nameCtrl;

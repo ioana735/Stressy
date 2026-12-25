@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/l10n.dart';
 import '../logic/plan_service.dart';
 import '../logic/session_runner.dart';
 import '../models/exam.dart';
@@ -74,7 +75,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
       await ref
           .read(trackerControllerProvider.notifier)
           .logSession(cfg.minutes, subject: cfg.subject);
-      if (mounted) _toast('Sesiune salvată: ${_fmtMin(cfg.minutes)} ✅');
+      if (mounted) _toast(context.l10n.sessionSaved(_fmtMin(cfg.minutes)));
       return;
     }
     _startRunner(cfg);
@@ -108,7 +109,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
     await _logSegment(); // salveaza timpul de pana acum la materia veche
     setState(() => _subject = picked.isEmpty ? null : picked);
     if (mounted) {
-      _toast('Acum studiezi: ${_subject ?? "general"} 📚');
+      _toast(context.l10n.nowStudying(_subject ?? context.l10n.generalSubject));
     }
   }
 
@@ -128,26 +129,26 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
       onPhaseChange: (newPhase) {
         HapticFeedback.mediumImpact();
         final onBreak = newPhase == SessionPhase.breakTime;
-        final title = onBreak ? 'Pauză! ☕' : 'Pauza s-a încheiat 📚';
+        final title = onBreak ? context.l10n.breakTitle : context.l10n.breakOverTitle;
         final body = onBreak
-            ? 'Odihnește-te puțin.'
-            : 'Înapoi la treabă — hai că poți!';
-        ref.read(notificationProvider).showNow(title, body);
+            ? context.l10n.breakBody
+            : context.l10n.breakOverBody;
+        ref.read(notificationProvider).showNow(context.l10n, title, body);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             behavior: SnackBarBehavior.floating,
             backgroundColor:
                 onBreak ? const Color(0xFFF2A93B) : Silk.primary,
             content: Text(onBreak
-                ? '☕ Pauză! Odihnește-te.'
-                : '📚 Pauza s-a încheiat — înapoi la treabă!'),
+                ? context.l10n.breakSnack
+                : context.l10n.breakOverSnack),
           ));
         }
       },
       onFinish: (workedMin) async {
         await _logSegment(); // salveaza ultimul segment
         setState(() => _running = false);
-        if (mounted) _toast('Sesiune terminată! 🎉 (${_fmtMin(workedMin)})');
+        if (mounted) _toast(context.l10n.sessionFinished(_fmtMin(workedMin)));
       },
     )..start();
     setState(() {
@@ -162,7 +163,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
     _runner?.stop();
     setState(() => _running = false);
     if (mounted && total >= 1) {
-      _toast('Sesiune salvată: ${_fmtMin(total)} ✅');
+      _toast(context.l10n.sessionSaved(_fmtMin(total)));
     }
   }
 
@@ -218,8 +219,8 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
           Center(
             child: Text(
               state.goalReached
-                  ? 'Felicitări! Ți-ai atins obiectivul de azi. 🎉'
-                  : 'Concentrează-te. Ești la $pct% din obiectivul zilnic.',
+                  ? context.l10n.goalReached
+                  : context.l10n.goalProgress(pct),
               textAlign: TextAlign.center,
               style: TextStyle(
                   fontSize: 15, color: Silk.onSurfaceVar, height: 1.4),
@@ -251,12 +252,13 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                     Icon(Icons.menu_book_rounded,
                         color: Silk.primary, size: 18),
                     const SizedBox(width: 8),
-                    Text('Studiezi: ${_subject ?? "general"}',
+                    Text(context.l10n.studying(
+                            _subject ?? context.l10n.generalSubject),
                         style: TextStyle(
                             fontWeight: FontWeight.w700,
                             color: Silk.onSurface)),
                     const SizedBox(width: 8),
-                    Text('• Schimbă',
+                    Text(context.l10n.switchAction,
                         style: TextStyle(
                             color: Silk.primary,
                             fontWeight: FontWeight.w700)),
@@ -272,14 +274,14 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
               Expanded(
                   child: _MiniStat(
                       emoji: '🔥',
-                      label: 'Streak',
+                      label: context.l10n.streak,
                       value:
-                          '${state.streak} ${state.streak == 1 ? "zi" : "zile"}')),
+                          context.l10n.dayCount(state.streak))),
               const SizedBox(width: 16),
               Expanded(
                   child: _MiniStat(
                       emoji: '📚',
-                      label: 'Total',
+                      label: context.l10n.total,
                       value: _hours(state.totalMinutes))),
             ],
           ),
@@ -298,14 +300,14 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Flexible(
-                      child: Text('Progres săptămânal',
+                      child: Text(context.l10n.weeklyProgress,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                               color: Silk.onSurfaceVar,
                               fontWeight: FontWeight.w500)),
                     ),
                     const SizedBox(width: 8),
-                    Text('$pct% obiectiv',
+                    Text(context.l10n.pctOfGoal(pct),
                         style: TextStyle(
                             color: Silk.primary, fontWeight: FontWeight.w700)),
                   ],
@@ -354,7 +356,7 @@ class _GoalPicker extends ConsumerWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('🎯 Obiectiv:',
+        Text(context.l10n.goalPicker,
             style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
@@ -411,12 +413,12 @@ class _ExamsSummary extends ConsumerWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Examene',
+                Text(context.l10n.exams,
                     style:
                         TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                 GestureDetector(
                   onTap: goToPlan,
-                  child: const Text('Vezi tot',
+                  child: Text(context.l10n.seeAll,
                       style: TextStyle(
                           color: Silk.primary, fontWeight: FontWeight.w700)),
                 ),
@@ -454,18 +456,20 @@ class _ExamsSummary extends ConsumerWidget {
                                 style: const TextStyle(
                                     fontWeight: FontWeight.w700)),
                             if (hasPlan)
-                              Text('${e.hoursPerDay}h/zi de studiu',
+                              Text(context.l10n.studyPerDay(e.hoursPerDay!),
                                   style: const TextStyle(
                                       fontSize: 12, color: Silk.success))
                             else
-                              const Text('⚠️ Fără plan — apasă să faci unul',
+                              Text(context.l10n.noPlanWarning,
                                   style: TextStyle(
                                       fontSize: 12, color: Color(0xFFE5748A))),
                           ],
                         ),
                       ),
                       Text(
-                        days == 0 ? 'AZI' : 'în $days ${days == 1 ? "zi" : "zile"}',
+                        days == 0
+                            ? context.l10n.todayCaps
+                            : context.l10n.inDays(days),
                         style: TextStyle(
                             fontWeight: FontWeight.w800,
                             color: days == 0
@@ -485,14 +489,15 @@ class _ExamsSummary extends ConsumerWidget {
 }
 
 /// Eticheta "Examen · Scris" pentru task-urile generate dintr-un examen.
-String? _categoryFor(PlannedBlock b, List<Exam> exams) {
+String? _categoryFor(
+    AppLocalizations l10n, PlannedBlock b, List<Exam> exams) {
   if (b.examId == null) return null;
   final matches = exams.where((x) => x.id == b.examId);
   if (matches.isEmpty) return null;
   final e = matches.first;
   return e.format == ExamFormat.none
-      ? e.kindLabel
-      : '${e.kindLabel} · ${e.format.label}';
+      ? e.kindLabel(l10n)
+      : '${e.kindLabel(l10n)} · ${e.format.label(l10n)}';
 }
 
 class _TodayPlan extends ConsumerWidget {
@@ -537,7 +542,7 @@ class _TodayPlan extends ConsumerWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Azi ai de făcut',
+                Text(context.l10n.todayTodo,
                     style:
                         TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                 Text('$doneCount/${blocks.length}',
@@ -555,7 +560,7 @@ class _TodayPlan extends ConsumerWidget {
                     onToggleDone: () => ctrl.toggleBlockDone(b),
                     onUnitDelta: (d) => ctrl.changeBlockUnits(b, d),
                     onDelete: () => ctrl.deleteBlock(b),
-                    categoryLabel: _categoryFor(b, state.exams),
+                    categoryLabel: _categoryFor(context.l10n, b, state.exams),
                   ),
                 )),
             if (extras.isNotEmpty) ...[
@@ -564,7 +569,7 @@ class _TodayPlan extends ConsumerWidget {
                 Divider(color: Silk.divider),
                 const SizedBox(height: 8),
               ],
-              Text('În afara planului',
+              Text(context.l10n.outsidePlan,
                   style: TextStyle(
                       fontSize: 11,
                       letterSpacing: 0.5,
@@ -647,7 +652,7 @@ class _SessionButton extends StatelessWidget {
           children: [
             Icon(Icons.play_arrow_rounded, color: Colors.white, size: 24),
             SizedBox(width: 10),
-            Text('ÎNCEPE SĂ ÎNVEȚI',
+            Text(context.l10n.startStudying,
                 style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
@@ -679,7 +684,9 @@ class _SessionButton extends StatelessWidget {
                 color: Colors.white, size: 24),
             const SizedBox(width: 10),
             Text(
-              onBreak ? 'PAUZĂ • $timeLabel' : 'STOP • $timeLabel',
+              onBreak
+                  ? context.l10n.breakTimer(timeLabel)
+                  : context.l10n.stopTimer(timeLabel),
               style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
@@ -848,25 +855,25 @@ class _SessionSheetState extends State<_SessionSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SheetHeader('Sesiune de studiu'),
+            SheetHeader(context.l10n.studySession),
             const SizedBox(height: 22),
 
             // materie
-            _label('MATERIE (opțional)'),
+            _label(context.l10n.subjectOptional),
             const SizedBox(height: 8),
             NeuInset(
               radius: 16,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: TextField(
                 controller: _subjectCtrl,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                     border: InputBorder.none,
-                    hintText: 'ex. Matematică, Programare...'),
+                    hintText: context.l10n.sessionSubjectHint),
               ),
             ),
             if (widget.todaySubjects.isNotEmpty) ...[
               const SizedBox(height: 10),
-              Text('Din planul de azi:',
+              Text(context.l10n.fromTodaysPlan,
                   style: TextStyle(fontSize: 11, color: Silk.onSurfaceVar)),
               const SizedBox(height: 6),
               Wrap(
@@ -897,17 +904,17 @@ class _SessionSheetState extends State<_SessionSheet> {
             const SizedBox(height: 20),
 
             // mod
-            _label('CUM VREI SĂ ÎNVEȚI?'),
+            _label(context.l10n.howStudy),
             const SizedBox(height: 8),
             _modeRow(
-                _SessionMode.timer, '⏳', 'Timer',
-                'Numărătoare inversă până termini timpul ales'),
-            _modeRow(_SessionMode.stopwatch, '⏱️', 'Cronometru',
-                'Numără în sus — te oprești când vrei'),
+                _SessionMode.timer, '⏳', context.l10n.timer,
+                context.l10n.timerDesc),
+            _modeRow(_SessionMode.stopwatch, '⏱️', context.l10n.stopwatch,
+                context.l10n.stopwatchDesc),
 
             if (showDuration) ...[
               const SizedBox(height: 16),
-              _label(_mode == _SessionMode.manual ? 'CÂT AI STUDIAT?' : 'CÂT TIMP?'),
+              _label(_mode == _SessionMode.manual ? context.l10n.howMuchStudied : context.l10n.howLong),
               const SizedBox(height: 6),
               Center(
                 child: Text(_fmtDur(_minutes),
@@ -919,7 +926,7 @@ class _SessionSheetState extends State<_SessionSheet> {
                 children: [
                   Expanded(
                       child: _DurStepper(
-                    label: 'Ore',
+                    label: context.l10n.hours,
                     onMinus: () => setState(
                         () => _minutes = (_minutes - 60).clamp(5, 1440)),
                     onPlus: () => setState(
@@ -928,7 +935,7 @@ class _SessionSheetState extends State<_SessionSheet> {
                   const SizedBox(width: 12),
                   Expanded(
                       child: _DurStepper(
-                    label: 'Minute',
+                    label: context.l10n.minutes,
                     onMinus: () => setState(
                         () => _minutes = (_minutes - 5).clamp(5, 1440)),
                     onPlus: () => setState(
@@ -948,7 +955,7 @@ class _SessionSheetState extends State<_SessionSheet> {
                     Row(
                       children: [
                         Expanded(
-                          child: Text('Pauze',
+                          child: Text(context.l10n.breaks,
                               style: TextStyle(
                                   fontWeight: FontWeight.w700,
                                   color: Silk.onSurface)),
@@ -964,11 +971,11 @@ class _SessionSheetState extends State<_SessionSheet> {
                     if (_breaks) ...[
                       Divider(color: Silk.divider),
                       const SizedBox(height: 6),
-                      _breakRow('Lucrezi', _workBlock,
+                      _breakRow(context.l10n.workFor, _workBlock, 5,
                           (d) => setState(() =>
                               _workBlock = (_workBlock + d).clamp(5, 120))),
                       const SizedBox(height: 10),
-                      _breakRow('Pauză', _breakBlock,
+                      _breakRow(context.l10n.breakFor, _breakBlock, 1,
                           (d) => setState(() =>
                               _breakBlock = (_breakBlock + d).clamp(1, 60))),
                     ],
@@ -983,8 +990,8 @@ class _SessionSheetState extends State<_SessionSheet> {
               onTap: _submit,
               child: Text(
                   _mode == _SessionMode.manual
-                      ? 'Salvează'
-                      : 'Începe sesiunea',
+                      ? context.l10n.save
+                      : context.l10n.startSession,
                   style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
@@ -1044,7 +1051,8 @@ class _SessionSheetState extends State<_SessionSheet> {
     );
   }
 
-  Widget _breakRow(String label, int value, ValueChanged<int> onDelta) {
+  Widget _breakRow(
+      String label, int value, int step, ValueChanged<int> onDelta) {
     return Row(
       children: [
         Expanded(
@@ -1053,7 +1061,7 @@ class _SessionSheetState extends State<_SessionSheet> {
         NeuButton(
           padding: const EdgeInsets.all(8),
           radius: 10,
-          onTap: () => onDelta(label == 'Pauză' ? -1 : -5),
+          onTap: () => onDelta(-step),
           child: Icon(Icons.remove, color: Silk.primary, size: 16),
         ),
         SizedBox(
@@ -1064,7 +1072,7 @@ class _SessionSheetState extends State<_SessionSheet> {
         NeuButton(
           padding: const EdgeInsets.all(8),
           radius: 10,
-          onTap: () => onDelta(label == 'Pauză' ? 1 : 5),
+          onTap: () => onDelta(step),
           child: Icon(Icons.add, color: Silk.primary, size: 16),
         ),
       ],
@@ -1101,10 +1109,10 @@ class _SubjectPickerSheetState extends State<_SubjectPickerSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SheetHeader('Pe ce comuți?'),
+          SheetHeader(context.l10n.switchTo),
           const SizedBox(height: 20),
           if (widget.todaySubjects.isNotEmpty) ...[
-            Text('Task-urile de azi:',
+            Text(context.l10n.todaysTasks,
                 style: TextStyle(fontSize: 11, color: Silk.onSurfaceVar)),
             const SizedBox(height: 10),
             ...widget.todaySubjects.map((s) => Padding(
@@ -1125,7 +1133,7 @@ class _SubjectPickerSheetState extends State<_SubjectPickerSheet> {
                                       fontWeight: FontWeight.w700,
                                       color: Silk.onSurface))),
                           if (widget.current?.toLowerCase() == s.toLowerCase())
-                            Text('acum',
+                            Text(context.l10n.now,
                                 style: TextStyle(
                                     fontSize: 12, color: Silk.onSurfaceVar)),
                         ],
@@ -1135,7 +1143,7 @@ class _SubjectPickerSheetState extends State<_SubjectPickerSheet> {
                 )),
             const SizedBox(height: 12),
           ],
-          Text('Sau scrie o materie:',
+          Text(context.l10n.orTypeSubject,
               style: TextStyle(fontSize: 11, color: Silk.onSurfaceVar)),
           const SizedBox(height: 8),
           NeuInset(
@@ -1143,8 +1151,8 @@ class _SubjectPickerSheetState extends State<_SubjectPickerSheet> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             child: TextField(
               controller: _ctrl,
-              decoration: const InputDecoration(
-                  border: InputBorder.none, hintText: 'ex. Română'),
+              decoration: InputDecoration(
+                  border: InputBorder.none, hintText: context.l10n.switchSubjectHint),
               onSubmitted: (v) =>
                   Navigator.of(context).pop(v.trim()),
             ),
@@ -1153,7 +1161,7 @@ class _SubjectPickerSheetState extends State<_SubjectPickerSheet> {
           NeuButton(
             filled: true,
             onTap: () => Navigator.of(context).pop(_ctrl.text.trim()),
-            child: Text('Comută',
+            child: Text(context.l10n.switchButton,
                 style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,

@@ -1,4 +1,7 @@
+import 'dart:ui' show Locale;
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:stressy/l10n/app_localizations.dart';
 import 'package:stressy/models/exam.dart';
 import 'package:stressy/models/study_session.dart';
 import 'package:stressy/models/study_style.dart';
@@ -68,10 +71,14 @@ void main() {
     });
 
     test('kindLabel foloseste customLabel doar la altele', () {
+      final ro = lookupAppLocalizations(const Locale('ro'));
+      final en = lookupAppLocalizations(const Locale('en'));
       final proj = exam.copyWith(kind: ExamKind.altele, customLabel: 'Proiect');
-      expect(proj.kindLabel, 'Proiect');
+      expect(proj.kindLabel(ro), 'Proiect');
       final testEx = exam.copyWith(kind: ExamKind.test, customLabel: 'ignorat');
-      expect(testEx.kindLabel, 'Test');
+      expect(testEx.kindLabel(ro), 'Test');
+      expect(exam.kindLabel(ro), 'Examen');
+      expect(exam.kindLabel(en), 'Exam');
     });
   });
 
@@ -83,6 +90,7 @@ void main() {
         darkMode: true,
         universityGrades: true,
         studyStyle: StudyStyle.cramming,
+        language: 'en',
       );
       final copy = TrackerSettings.fromJson(s.toJson());
       expect(copy.dailyGoalMinutes, 180);
@@ -90,6 +98,7 @@ void main() {
       expect(copy.darkMode, isTrue);
       expect(copy.universityGrades, isTrue);
       expect(copy.studyStyle, StudyStyle.cramming);
+      expect(copy.language, 'en');
     });
 
     test('migreaza din formatul vechi reminderHour -> reminderTimes', () {

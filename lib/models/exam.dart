@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 import 'study_style.dart';
 
 /// Rezultatul unui examen.
@@ -10,17 +11,17 @@ enum ExamKind { examen, test, altele }
 enum ExamFormat { scris, oral, none }
 
 extension ExamKindX on ExamKind {
-  String get label => switch (this) {
-        ExamKind.examen => 'Examen',
-        ExamKind.test => 'Test',
-        ExamKind.altele => 'Altele',
+  String label(AppLocalizations l10n) => switch (this) {
+        ExamKind.examen => l10n.kindExam,
+        ExamKind.test => l10n.kindTest,
+        ExamKind.altele => l10n.kindOther,
       };
 }
 
 extension ExamFormatX on ExamFormat {
-  String get label => switch (this) {
-        ExamFormat.scris => 'Scris',
-        ExamFormat.oral => 'Oral',
+  String label(AppLocalizations l10n) => switch (this) {
+        ExamFormat.scris => l10n.formatWritten,
+        ExamFormat.oral => l10n.formatOral,
         ExamFormat.none => '—',
       };
 }
@@ -98,10 +99,10 @@ class Exam {
   });
 
   /// Eticheta de tip pentru afisare (foloseste customLabel la "altele").
-  String get kindLabel =>
+  String kindLabel(AppLocalizations l10n) =>
       kind == ExamKind.altele && (customLabel?.isNotEmpty ?? false)
           ? customLabel!
-          : kind.label;
+          : kind.label(l10n);
 
   int daysUntil(DateTime now) {
     final d0 = DateTime(now.year, now.month, now.day);

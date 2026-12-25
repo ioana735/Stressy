@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/l10n.dart';
 import '../logic/stats_service.dart';
 import '../models/study_session.dart';
 import '../models/subject_grade.dart';
@@ -41,7 +42,7 @@ class StatsView extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(22, 16, 22, 24),
       children: [
-        Text('Statistici',
+        Text(context.l10n.statsTitle,
             style: TextStyle(
                 fontSize: 30,
                 fontWeight: FontWeight.w800,
@@ -57,7 +58,7 @@ class StatsView extends ConsumerWidget {
                 Icon(Icons.calendar_month_rounded,
                     size: 18, color: Silk.primary),
                 SizedBox(width: 8),
-                Text('PERFORMANȚĂ GENERALĂ',
+                Text(context.l10n.overallCaps,
                     style: TextStyle(
                         fontSize: 12,
                         letterSpacing: 1,
@@ -66,14 +67,14 @@ class StatsView extends ConsumerWidget {
               ]),
               const SizedBox(height: 18),
               _BigStat(
-                  label: 'TIMP TOTAL DE FOCUS',
+                  label: context.l10n.totalFocusCaps,
                   value: _hours(state.totalMinutes)),
               const SizedBox(height: 16),
               _BigStat(
-                  label: 'ZILE ACTIVE', value: '${state.activeDays}'),
+                  label: context.l10n.activeDaysCaps, value: '${state.activeDays}'),
               const SizedBox(height: 16),
               _BigStat(
-                label: 'CEA MAI BUNĂ ZI',
+                label: context.l10n.bestDayCaps,
                 value: bestDay == null
                     ? '—'
                     : _hours(bestDay.value),
@@ -95,7 +96,7 @@ class StatsView extends ConsumerWidget {
 
         // --- Materii sub 5, de invatat mai mult ---
         if (weakSubjects.isNotEmpty) ...[
-          Text('Ai nevoie să înveți mai mult la',
+          Text(context.l10n.studyMore,
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
           const SizedBox(height: 12),
           ...weakSubjects.map((g) => Padding(
@@ -152,10 +153,10 @@ class _PassRateCard extends StatelessWidget {
     final good = passRate >= 50;
     final color = good ? Silk.success : const Color(0xFFE5748A);
     final msg = passRate == 100
-        ? 'Perfect! Le-ai trecut pe toate. 🏆'
+        ? context.l10n.passAll
         : good
-            ? 'Bravo! Te descurci bine. 💪'
-            : 'Nu renunța — urmează mai bine. 💜';
+            ? context.l10n.passGood
+            : context.l10n.passLow;
 
     return Neu(
       child: Column(
@@ -164,7 +165,7 @@ class _PassRateCard extends StatelessWidget {
           Row(children: [
             Icon(Icons.emoji_events_rounded, size: 18, color: Silk.primary),
             SizedBox(width: 8),
-            Text('PROMOVABILITATE',
+            Text(context.l10n.passRateCaps,
                 style: TextStyle(
                     fontSize: 12,
                     letterSpacing: 1,
@@ -185,7 +186,7 @@ class _PassRateCard extends StatelessWidget {
               Flexible(
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: Text('$passed din $total materii',
+                  child: Text(context.l10n.passedOf(passed, total),
                       style: TextStyle(
                           fontSize: 14, color: Silk.onSurfaceVar)),
                 ),

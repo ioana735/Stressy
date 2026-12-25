@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/silk.dart';
 
 /// Afiseaza o animatie de sarbatoare (cupa + confetti) daca [passed] e true,
@@ -11,7 +12,7 @@ Future<void> showResultCelebration(BuildContext context,
   return showGeneralDialog(
     context: context,
     barrierDismissible: true,
-    barrierLabel: 'rezultat',
+    barrierLabel: context.l10n.resultLabel,
     barrierColor: Colors.black54,
     transitionDuration: const Duration(milliseconds: 250),
     pageBuilder: (_, __, ___) => _ResultDialog(passed: passed),
@@ -82,7 +83,7 @@ class _ResultDialogState extends State<_ResultDialog>
                       style: TextStyle(fontSize: 76)),
                   const SizedBox(height: 12),
                   Text(
-                    passed ? 'Felicitări! 🎉' : 'O să fie bine!',
+                    passed ? context.l10n.congrats : context.l10n.itsOk,
                     style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w800,
@@ -91,8 +92,8 @@ class _ResultDialogState extends State<_ResultDialog>
                   const SizedBox(height: 8),
                   Text(
                     passed
-                        ? 'Ai trecut examenul! Munca ta a dat roade. 🌟'
-                        : 'Nu-i nimic — data viitoare reușești. Fiecare încercare te face mai bun. 💜',
+                        ? context.l10n.examPassed
+                        : context.l10n.examFailed,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                         fontSize: 15,
@@ -103,7 +104,7 @@ class _ResultDialogState extends State<_ResultDialog>
                   NeuButton(
                     filled: true,
                     onTap: () => Navigator.of(context).pop(),
-                    child: Text(passed ? 'Mulțumesc! 🎊' : 'Merg mai departe',
+                    child: Text(passed ? context.l10n.thanks : context.l10n.moveOn,
                         style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,

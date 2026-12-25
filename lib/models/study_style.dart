@@ -1,3 +1,5 @@
+import '../l10n/l10n.dart';
+
 /// Stilul de invatare ales de user — influenteaza cum se distribuie planul.
 enum StudyStyle {
   /// Distribuit uniform pe zile (invatare constanta, repetitie distribuita).
@@ -8,16 +10,14 @@ enum StudyStyle {
 }
 
 extension StudyStyleX on StudyStyle {
-  String get label => switch (this) {
-        StudyStyle.spaced => 'Distribuit',
-        StudyStyle.cramming => 'Intensiv',
+  String label(AppLocalizations l10n) => switch (this) {
+        StudyStyle.spaced => l10n.styleSpaced,
+        StudyStyle.cramming => l10n.styleCramming,
       };
 
-  String get description => switch (this) {
-        StudyStyle.spaced =>
-          'Cam la fel în fiecare zi — constant, cu revizuiri.',
-        StudyStyle.cramming =>
-          'Mai puțin la început, tot mai mult aproape de examen.',
+  String description(AppLocalizations l10n) => switch (this) {
+        StudyStyle.spaced => l10n.styleSpacedDesc,
+        StudyStyle.cramming => l10n.styleCrammingDesc,
       };
 
   String get emoji => switch (this) {

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:table_calendar/table_calendar.dart';
 
+import '../l10n/l10n.dart';
 import '../logic/downloader.dart';
 import '../logic/ics_service.dart';
 import '../logic/plan_service.dart';
@@ -22,15 +23,6 @@ String _fmt(int minutes) {
   if (h > 0) return '${h}h';
   return '${m}m';
 }
-
-const _subjects = [
-  'Matematică',
-  'Programare',
-  'Citit',
-  'Limbi străine',
-  'Examen',
-  'Proiect',
-];
 
 class PlanView extends ConsumerStatefulWidget {
   const PlanView({super.key});
@@ -53,13 +45,13 @@ class _PlanViewState extends ConsumerState<PlanView> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(22, 16, 22, 24),
       children: [
-        Text('Plan',
+        Text(context.l10n.navPlan,
             style: TextStyle(
                 fontSize: 30,
                 fontWeight: FontWeight.w800,
                 color: Silk.onSurface)),
         const SizedBox(height: 4),
-        Text('Planifică-ți din timp ce și cât studiezi.',
+        Text(context.l10n.planSubtitle,
             style: TextStyle(color: Silk.onSurfaceVar)),
         const SizedBox(height: 20),
 
@@ -67,7 +59,7 @@ class _PlanViewState extends ConsumerState<PlanView> {
         Neu(
           padding: const EdgeInsets.all(8),
           child: TableCalendar(
-            locale: 'ro',
+            locale: context.l10n.localeName,
             firstDay: DateTime.now().subtract(const Duration(days: 365)),
             lastDay: DateTime.now().add(const Duration(days: 365)),
             focusedDay: _focusedMonth,
@@ -125,7 +117,7 @@ class _PlanViewState extends ConsumerState<PlanView> {
           ),
         ),
         const SizedBox(height: 8),
-        Text('● Fiecare punct colorat = un examen',
+        Text(context.l10n.calendarLegend,
             style: TextStyle(fontSize: 12, color: Silk.onSurfaceVar)),
         const SizedBox(height: 20),
 
@@ -133,7 +125,7 @@ class _PlanViewState extends ConsumerState<PlanView> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Examene',
+            Text(context.l10n.exams,
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
             Flexible(
               child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -152,7 +144,7 @@ class _PlanViewState extends ConsumerState<PlanView> {
                           color: Silk.primary, size: 20),
                       const SizedBox(width: 4),
                       Flexible(
-                        child: Text('Adaugă examen',
+                        child: Text(context.l10n.addExam,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                                 color: Silk.primary,
@@ -171,7 +163,7 @@ class _PlanViewState extends ConsumerState<PlanView> {
             child: Center(
               child: Padding(
                 padding: EdgeInsets.symmetric(vertical: 8),
-                child: Text('Pune-ți examenele pe calendar.',
+                child: Text(context.l10n.noExams,
                     style: TextStyle(color: Silk.onSurfaceVar)),
               ),
             ),
@@ -215,7 +207,7 @@ class _PlanViewState extends ConsumerState<PlanView> {
                                     fontWeight: FontWeight.w700,
                                     color: Silk.onSurface)),
                             Text(
-                                '${e.kindLabel}${e.format != ExamFormat.none ? " • ${e.format.label}" : ""}',
+                                '${e.kindLabel(context.l10n)}${e.format != ExamFormat.none ? " • ${e.format.label(context.l10n)}" : ""}',
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                     fontSize: 12, color: Silk.onSurfaceVar)),
@@ -229,10 +221,10 @@ class _PlanViewState extends ConsumerState<PlanView> {
                       const SizedBox(width: 6),
                       Text(
                         past
-                            ? 'trecut'
+                            ? context.l10n.past
                             : days == 0
-                                ? 'AZI'
-                                : 'în $days ${days == 1 ? "zi" : "zile"}',
+                                ? context.l10n.todayCaps
+                                : context.l10n.inDays(days),
                         style: TextStyle(
                             fontWeight: FontWeight.w800,
                             color: past
@@ -258,7 +250,7 @@ class _PlanViewState extends ConsumerState<PlanView> {
             child: Center(
               child: Padding(
                 padding: EdgeInsets.symmetric(vertical: 8),
-                child: Text('Niciun bloc planificat pentru această zi.',
+                child: Text(context.l10n.noBlocks,
                     style: TextStyle(color: Silk.onSurfaceVar)),
               ),
             ),
@@ -299,8 +291,8 @@ class _PlanViewState extends ConsumerState<PlanView> {
     if (matches.isEmpty) return null;
     final e = matches.first;
     return e.format == ExamFormat.none
-        ? e.kindLabel
-        : '${e.kindLabel} · ${e.format.label}';
+        ? e.kindLabel(context.l10n)
+        : '${e.kindLabel(context.l10n)} · ${e.format.label(context.l10n)}';
   }
 
   Widget _delBg() => Container(
@@ -322,6 +314,7 @@ class _PlanViewState extends ConsumerState<PlanView> {
       blocks: state.blocks,
       stamp: DateTime.now(),
       reminderHour: state.settings.primaryHour,
+      l10n: context.l10n,
     );
     // iPad-ul are nevoie de un punct de ancorare pentru fereastra de share
     final box = context.findRenderObject() as RenderBox?;
@@ -339,8 +332,8 @@ class _PlanViewState extends ConsumerState<PlanView> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         behavior: SnackBarBehavior.floating,
         content: Text(result == ExportResult.downloaded
-            ? 'Calendar descărcat — deschide-l ca să-l adaugi 📅'
-            : 'Nu am putut exporta calendarul. Încearcă din nou.'),
+            ? context.l10n.calendarDownloaded
+            : context.l10n.calendarExportFailed),
       ));
     }
   }
@@ -371,28 +364,22 @@ class _PlanViewState extends ConsumerState<PlanView> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         behavior: SnackBarBehavior.floating,
-        content: Text(edit != null ? 'Examen actualizat ✏️' : 'Examen adăugat 📅'),
+        content: Text(edit != null ? context.l10n.examUpdated : context.l10n.examAdded),
       ));
     }
   }
 
-  String _fmtDate(DateTime d) => '${d.day}.${d.month}.${d.year}';
+  String _fmtDate(DateTime d) => formatDate(context.l10n, d);
   String _fmtTime(DateTime d) =>
       '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
-
-  static const _months = [
-    'ian', 'feb', 'mar', 'apr', 'mai', 'iun',
-    'iul', 'aug', 'sep', 'oct', 'noi', 'dec'
-  ];
-  static const _weekdays = ['Lun', 'Mar', 'Mie', 'Joi', 'Vin', 'Sâm', 'Dum'];
 
   String _dayLabel(DateTime d) {
     final now = StatsService.dayOnly(DateTime.now());
     final diff = d.difference(now).inDays;
-    if (diff == 0) return 'Azi';
-    if (diff == 1) return 'Mâine';
-    if (diff == -1) return 'Ieri';
-    return '${_weekdays[(d.weekday - 1) % 7]} ${d.day} ${_months[d.month - 1]}';
+    if (diff == 0) return context.l10n.today;
+    if (diff == 1) return context.l10n.tomorrow;
+    if (diff == -1) return context.l10n.yesterday;
+    return formatWeekday(context.l10n, d);
   }
 }
 
@@ -430,13 +417,13 @@ class StyleSelector extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(s.label,
+                        Text(s.label(context.l10n),
                             style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 color: selected
                                     ? Silk.primary
                                     : Silk.onSurface)),
-                        Text(s.description,
+                        Text(s.description(context.l10n),
                             style: TextStyle(
                                 fontSize: 11, color: Silk.onSurfaceVar)),
                       ],
@@ -524,29 +511,29 @@ class _ExamSheetState extends State<_ExamSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SheetHeader(editing ? 'Editează examen' : 'Adaugă examen'),
+            SheetHeader(editing ? context.l10n.editExam : context.l10n.addExam),
             const SizedBox(height: 22),
-            _lbl('MATERIE / NUME'),
+            _lbl(context.l10n.subjectOrName),
             const SizedBox(height: 8),
             NeuInset(
               radius: 16,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: TextField(
                 controller: _ctrl,
-                decoration: const InputDecoration(
-                    border: InputBorder.none, hintText: 'ex. Analiză Matematică'),
+                decoration: InputDecoration(
+                    border: InputBorder.none, hintText: context.l10n.examNameHint),
               ),
             ),
             const SizedBox(height: 18),
             // tip
-            _lbl('TIP'),
+            _lbl(context.l10n.typeCaps),
             const SizedBox(height: 8),
             Row(
               children: ExamKind.values
                   .map((k) => Expanded(
                         child: Padding(
                           padding: const EdgeInsets.only(right: 8),
-                          child: _pill(k.label, _kind == k,
+                          child: _pill(k.label(context.l10n), _kind == k,
                               () => setState(() => _kind = k)),
                         ),
                       ))
@@ -559,26 +546,26 @@ class _ExamSheetState extends State<_ExamSheet> {
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
                 child: TextField(
                   controller: _customCtrl,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                       border: InputBorder.none,
-                      hintText: 'Scrie tu (ex. Prezentare, Laborator...)'),
+                      hintText: context.l10n.customKindHint),
                 ),
               ),
             ],
             const SizedBox(height: 14),
             // forma
-            _lbl('FORMĂ'),
+            _lbl(context.l10n.formatCaps),
             const SizedBox(height: 8),
             Row(
               children: [
                 Expanded(
                     child: Padding(
                   padding: const EdgeInsets.only(right: 8),
-                  child: _pill('Scris', _format == ExamFormat.scris,
+                  child: _pill(context.l10n.formatWritten, _format == ExamFormat.scris,
                       () => setState(() => _format = ExamFormat.scris)),
                 )),
                 Expanded(
-                    child: _pill('Oral', _format == ExamFormat.oral,
+                    child: _pill(context.l10n.formatOral, _format == ExamFormat.oral,
                         () => setState(() => _format = ExamFormat.oral))),
               ],
             ),
@@ -586,7 +573,7 @@ class _ExamSheetState extends State<_ExamSheet> {
             // culoare
             Row(
               children: [
-                _lbl('CULOARE'),
+                _lbl(context.l10n.colorCaps),
                 const Spacer(),
                 GestureDetector(
                   onTap: () => setState(() => _color = kExamColors[
@@ -595,7 +582,7 @@ class _ExamSheetState extends State<_ExamSheet> {
                     const Icon(Icons.shuffle_rounded,
                         size: 16, color: Silk.primary),
                     const SizedBox(width: 4),
-                    Text('Random',
+                    Text(context.l10n.random,
                         style: TextStyle(
                             fontSize: 12,
                             color: Silk.primary,
@@ -656,8 +643,8 @@ class _ExamSheetState extends State<_ExamSheet> {
                         });
                       }
                     },
-                    child: _field('DATA',
-                        '${_date.day}.${_date.month}.${_date.year}'),
+                    child: _field(context.l10n.dateCaps,
+                        formatDate(context.l10n, _date)),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -668,7 +655,7 @@ class _ExamSheetState extends State<_ExamSheet> {
                           context: context, initialTime: _time);
                       if (p != null) setState(() => _time = p);
                     },
-                    child: _field('ORA',
+                    child: _field(context.l10n.timeCaps,
                         '${_time.hour.toString().padLeft(2, '0')}:${_time.minute.toString().padLeft(2, '0')}'),
                   ),
                 ),
@@ -683,7 +670,7 @@ class _ExamSheetState extends State<_ExamSheet> {
                   Row(
                     children: [
                       Expanded(
-                        child: Text('Fă-mi un plan de învățat',
+                        child: Text(context.l10n.makePlan,
                             style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 color: Silk.onSurface)),
@@ -701,7 +688,7 @@ class _ExamSheetState extends State<_ExamSheet> {
                     const SizedBox(height: 6),
                     Row(
                       children: [
-                        Text('Ore pe zi:',
+                        Text(context.l10n.hoursPerDay,
                             style: TextStyle(color: Silk.onSurfaceVar)),
                         const Spacer(),
                         NeuButton(
@@ -743,11 +730,11 @@ class _ExamSheetState extends State<_ExamSheet> {
                               () => _notifyFrom = StatsService.dayOnly(p));
                         }
                       },
-                      child: _field('ÎNCEP SĂ ÎNVĂȚ DIN',
-                          '${_notifyFrom.day}.${_notifyFrom.month}.${_notifyFrom.year}'),
+                      child: _field(context.l10n.startStudyFrom,
+                          formatDate(context.l10n, _notifyFrom)),
                     ),
                     const SizedBox(height: 10),
-                    _lbl('CE AI DE FĂCUT ÎN FIECARE ZI (opțional)'),
+                    _lbl(context.l10n.dailyTask),
                     const SizedBox(height: 6),
                     NeuInset(
                       radius: 12,
@@ -756,9 +743,9 @@ class _ExamSheetState extends State<_ExamSheet> {
                       child: TextField(
                         controller: _planNoteCtrl,
                         maxLines: 2,
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                             border: InputBorder.none,
-                            hintText: 'ex. Cap. 3-5 + exerciții'),
+                            hintText: context.l10n.dailyTaskHint),
                       ),
                     ),
                   ],
@@ -767,7 +754,7 @@ class _ExamSheetState extends State<_ExamSheet> {
             ),
             const SizedBox(height: 18),
             // --- pentru sectiunea Note ---
-            _lbl('APARE LA NOTE'),
+            _lbl(context.l10n.showsInGrades),
             const SizedBox(height: 8),
             Neu(
               small: true,
@@ -775,7 +762,7 @@ class _ExamSheetState extends State<_ExamSheet> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                      'Se grupează automat cu alte examene care au exact același nume mai sus.',
+                      context.l10n.groupingInfo,
                       style:
                           TextStyle(fontSize: 11, color: Silk.onSurfaceVar)),
                   const SizedBox(height: 14),
@@ -783,7 +770,7 @@ class _ExamSheetState extends State<_ExamSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        child: _labeledStepper('AN', _year,
+                        child: _labeledStepper(context.l10n.yearCaps, _year,
                             (d) => setState(() => _year = (_year + d).clamp(1, 6))),
                       ),
                       const SizedBox(width: 10),
@@ -791,7 +778,7 @@ class _ExamSheetState extends State<_ExamSheet> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _lbl('SEMESTRU'),
+                            _lbl(context.l10n.semesterCaps),
                             const SizedBox(height: 8),
                             Row(children: [
                               Expanded(child: _semMini(1)),
@@ -808,13 +795,13 @@ class _ExamSheetState extends State<_ExamSheet> {
                     Row(
                       children: [
                         Expanded(
-                          child: _labeledStepper('CREDITE', _credits,
+                          child: _labeledStepper(context.l10n.creditsCaps, _credits,
                               (d) => setState(
                                   () => _credits = (_credits + d).clamp(0, 60))),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: _labeledStepper('CÂT CONTEAZĂ ÎN NOTĂ',
+                          child: _labeledStepper(context.l10n.weightCaps,
                               _weight,
                               (d) => setState(() =>
                                   _weight = (_weight + d * 5).clamp(5, 100)),
@@ -824,7 +811,7 @@ class _ExamSheetState extends State<_ExamSheet> {
                     ),
                   ] else ...[
                     const SizedBox(height: 10),
-                    Text('Media se calculează aritmetic din toate notele.',
+                    Text(context.l10n.averageInfo,
                         style: TextStyle(fontSize: 11, color: Silk.onSurfaceVar)),
                   ],
                   const SizedBox(height: 14),
@@ -833,7 +820,7 @@ class _ExamSheetState extends State<_ExamSheet> {
                   Row(
                     children: [
                       Flexible(
-                        child: Text('Nota (dacă ai luat-o):',
+                        child: Text(context.l10n.gradeIfAny,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(color: Silk.onSurfaceVar)),
                       ),
@@ -847,8 +834,8 @@ class _ExamSheetState extends State<_ExamSheet> {
                             controller: _gradeCtrl,
                             keyboardType: const TextInputType.numberWithOptions(
                                 decimal: true),
-                            decoration: const InputDecoration(
-                                border: InputBorder.none, hintText: 'ex. 9.50'),
+                            decoration: InputDecoration(
+                                border: InputBorder.none, hintText: context.l10n.gradeExample),
                           ),
                         ),
                       ),
@@ -891,7 +878,7 @@ class _ExamSheetState extends State<_ExamSheet> {
                       : null,
                 ));
               },
-              child: Text(editing ? 'Salvează modificările' : 'Salvează examenul',
+              child: Text(editing ? context.l10n.saveChanges : context.l10n.saveExam,
                   style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
@@ -907,7 +894,7 @@ class _ExamSheetState extends State<_ExamSheet> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   alignment: Alignment.center,
-                  child: const Text('🗑️  Șterge examenul',
+                  child: Text(context.l10n.deleteExamButton,
                       style: TextStyle(
                           color: Color(0xFFE5484D),
                           fontWeight: FontWeight.w700)),

@@ -18,6 +18,7 @@ dependencies:
   table_calendar: ^3.1.2
   flutter_timezone: ^5.1.0
   share_plus: ^13.3.1
+  intl: any # versiunea e fixata de flutter_localizations
 
 dev_dependencies:
   flutter_test:
@@ -39,6 +40,7 @@ flutter_launcher_icons:
 
 flutter:
   uses-material-design: true
+  generate: true
   assets:
     - assets/images/
     - assets/icon/icon.png

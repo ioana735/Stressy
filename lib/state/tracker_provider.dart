@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/notification_service.dart';
 import '../data/storage_service.dart';
+import '../l10n/l10n.dart';
 import '../logic/plan_service.dart';
 import '../logic/stats_service.dart';
 import '../logic/streak_service.dart';
@@ -402,8 +403,8 @@ class TrackerController extends StateNotifier<TrackerState> {
   }
 
   Future<void> testNotification() async {
-    await _notifications.showNow(
-        'Test reminder 🔔', 'Așa vor arăta reminderele.');
-    await _notifications.scheduleTest(seconds: 10);
+    final l10n = l10nFor(state.settings);
+    await _notifications.showNow(l10n, l10n.testNowTitle, l10n.testNowBody);
+    await _notifications.scheduleTest(l10n, seconds: 10);
   }
 }

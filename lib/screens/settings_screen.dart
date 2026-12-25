@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/l10n.dart';
 import '../state/tracker_provider.dart';
 import '../theme/silk.dart';
 
@@ -26,7 +27,7 @@ class SettingsPage extends ConsumerWidget {
           icon: Icon(Icons.arrow_back_rounded, color: Silk.onSurface),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: Text('Setări',
+        title: Text(context.l10n.settings,
             style: TextStyle(
                 color: Silk.onSurface, fontWeight: FontWeight.w800)),
       ),
@@ -47,12 +48,12 @@ class SettingsView extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(22, 16, 22, 24),
       children: [
-        Text('Gestionează obiectivele și reminderele zilnice.',
+        Text(context.l10n.settingsSubtitle,
             style: TextStyle(color: Silk.onSurfaceVar)),
         const SizedBox(height: 20),
 
         // --- Aspect ---
-        _Label(icon: Icons.dark_mode_outlined, text: 'ASPECT'),
+        _Label(icon: Icons.dark_mode_outlined, text: context.l10n.appearanceCaps),
         const SizedBox(height: 10),
         Neu(
           child: Row(
@@ -61,7 +62,7 @@ class SettingsView extends ConsumerWidget {
                   color: Silk.primary),
               const SizedBox(width: 12),
               Expanded(
-                child: Text('Mod întunecat',
+                child: Text(context.l10n.darkMode,
                     style: TextStyle(
                         fontWeight: FontWeight.w700, color: Silk.onSurface)),
               ),
@@ -77,8 +78,30 @@ class SettingsView extends ConsumerWidget {
         ),
         const SizedBox(height: 24),
 
+        // --- Limba ---
+        _Label(icon: Icons.language_rounded, text: context.l10n.languageCaps),
+        const SizedBox(height: 10),
+        Neu(
+          child: Row(
+            children: [
+              for (final (code, name) in [
+                ('system', context.l10n.languageAuto),
+                ('ro', 'Română'),
+                ('en', 'English'),
+              ]) ...[
+                if (code != 'system') const SizedBox(width: 8),
+                Expanded(
+                  child: _pill(name, s.language == code,
+                      () => ctrl.updateSettings(s.copyWith(language: code))),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
+
         // --- Obiectiv ---
-        _Label(icon: Icons.timer_outlined, text: 'OBIECTIV ZILNIC'),
+        _Label(icon: Icons.timer_outlined, text: context.l10n.dailyGoalCaps),
         const SizedBox(height: 10),
         Neu(
           child: Column(
@@ -117,7 +140,7 @@ class SettingsView extends ConsumerWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                  'Un obiectiv realist te ajută să menții focusul fără burnout.',
+                  context.l10n.goalTip,
                   style: TextStyle(
                       fontSize: 12,
                       fontStyle: FontStyle.italic,
@@ -128,19 +151,19 @@ class SettingsView extends ConsumerWidget {
         const SizedBox(height: 24),
 
         // --- Mod note ---
-        _Label(icon: Icons.grade_outlined, text: 'MOD NOTE'),
+        _Label(icon: Icons.grade_outlined, text: context.l10n.gradeModeCaps),
         const SizedBox(height: 10),
         Neu(
           child: Row(
             children: [
               Expanded(
-                child: _pill('Liceu', !s.universityGrades,
+                child: _pill(context.l10n.highSchool, !s.universityGrades,
                     () => ctrl.updateSettings(
                         s.copyWith(universityGrades: false))),
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: _pill('Facultate', s.universityGrades,
+                child: _pill(context.l10n.university, s.universityGrades,
                     () => ctrl.updateSettings(
                         s.copyWith(universityGrades: true))),
               ),
@@ -150,7 +173,7 @@ class SettingsView extends ConsumerWidget {
         const SizedBox(height: 24),
 
         // --- Remindere ---
-        _Label(icon: Icons.notifications_none_rounded, text: 'REMINDERE'),
+        _Label(icon: Icons.notifications_none_rounded, text: context.l10n.remindersCaps),
         const SizedBox(height: 10),
         Neu(
           child: Column(
@@ -160,7 +183,7 @@ class SettingsView extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
-                    child: Text('Orele la care vrei notificări',
+                    child: Text(context.l10n.reminderTimes,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                             fontWeight: FontWeight.w700,
@@ -185,7 +208,7 @@ class SettingsView extends ConsumerWidget {
                       const Icon(Icons.add_circle,
                           color: Silk.primary, size: 20),
                       const SizedBox(width: 4),
-                      Text('Adaugă',
+                      Text(context.l10n.add,
                           style: TextStyle(
                               color: Silk.primary,
                               fontWeight: FontWeight.w700)),
@@ -195,11 +218,11 @@ class SettingsView extends ConsumerWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                  'Primești câte o notificare în fiecare zi, la orele alese. Poți pune câte vrei.',
+                  context.l10n.reminderInfo,
                   style: TextStyle(fontSize: 12, color: Silk.onSurfaceVar)),
               const SizedBox(height: 12),
               if (s.reminderTimes.isEmpty)
-                Text('Nicio oră — apasă „Adaugă".',
+                Text(context.l10n.noReminders,
                     style: TextStyle(color: Silk.onSurfaceVar))
               else
                 Wrap(
@@ -239,8 +262,8 @@ class SettingsView extends ConsumerWidget {
                 ),
               Divider(color: Silk.divider, height: 24),
               _ToggleRow(
-                title: 'Avertizare streak',
-                subtitle: 'Când streak-ul e pe cale să expire (21:30)',
+                title: context.l10n.streakWarning,
+                subtitle: context.l10n.streakWarningDesc,
                 value: s.streakWarning,
                 onChanged: (on) =>
                     ctrl.updateSettings(s.copyWith(streakWarning: on)),
@@ -256,10 +279,10 @@ class SettingsView extends ConsumerWidget {
             final granted = ref.read(notificationProvider).permissionGranted;
             if (context.mounted) {
               final msg = kIsWeb
-                  ? 'Pe web notificările nu apar — testează pe telefon.'
+                  ? context.l10n.testWeb
                   : granted == false
-                      ? '🚫 Permisiunea e blocată — activeaz-o din Settings → Notifications → Stressy.'
-                      : '🔔 Vine în 10 secunde (poți închide app-ul).';
+                      ? context.l10n.testBlocked
+                      : context.l10n.testComing;
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                 behavior: SnackBarBehavior.floating,
                 content: Text(msg),
@@ -272,7 +295,7 @@ class SettingsView extends ConsumerWidget {
               Icon(Icons.notifications_active_outlined,
                   color: Silk.primary, size: 20),
               SizedBox(width: 10),
-              Text('Test notificare',
+              Text(context.l10n.testNotification,
                   style: TextStyle(
                       color: Silk.primary, fontWeight: FontWeight.w700)),
             ],
@@ -280,20 +303,20 @@ class SettingsView extends ConsumerWidget {
         ),
         const SizedBox(height: 16),
         Text(
-          '⚠️ Reminderele funcționează doar pe telefon (Android/iOS), nu pe web.',
+          context.l10n.remindersPhoneOnly,
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 12, color: Silk.onSurfaceVar),
         ),
         const SizedBox(height: 24),
 
         // --- Backup ---
-        _Label(icon: Icons.backup_outlined, text: 'BACKUP DATE'),
+        _Label(icon: Icons.backup_outlined, text: context.l10n.backupCaps),
         const SizedBox(height: 10),
         Neu(
           child: Column(
             children: [
               Text(
-                  'Salvează un backup înainte să ștergi/reinstalezi aplicația. Datele nu se sincronizează automat.',
+                  context.l10n.backupInfo,
                   style: TextStyle(fontSize: 12, color: Silk.onSurfaceVar)),
               const SizedBox(height: 12),
               NeuButton(
@@ -303,7 +326,7 @@ class SettingsView extends ConsumerWidget {
                   children: [
                     Icon(Icons.upload_rounded, color: Silk.primary, size: 20),
                     SizedBox(width: 10),
-                    Text('Exportă datele',
+                    Text(context.l10n.exportData,
                         style: TextStyle(
                             color: Silk.primary, fontWeight: FontWeight.w700)),
                   ],
@@ -318,7 +341,7 @@ class SettingsView extends ConsumerWidget {
                     Icon(Icons.download_rounded,
                         color: Silk.violet, size: 20),
                     SizedBox(width: 10),
-                    Text('Importă datele',
+                    Text(context.l10n.importData,
                         style: TextStyle(
                             color: Silk.violet, fontWeight: FontWeight.w700)),
                   ],
@@ -339,7 +362,7 @@ class SettingsView extends ConsumerWidget {
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: Silk.bg,
-        title: Text('Backup copiat ✅'),
+        title: Text(context.l10n.backupCopied),
         content: SizedBox(
           width: double.maxFinite,
           child: Column(
@@ -347,7 +370,7 @@ class SettingsView extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                  'Am copiat backup-ul în clipboard. Lipește-l undeva sigur (Notițe, email, mesaj către tine). Ca să restaurezi, apeși „Importă datele" și lipești textul.',
+                  context.l10n.backupCopiedInfo,
                   style: TextStyle(fontSize: 13, color: Silk.onSurface)),
               const SizedBox(height: 12),
               Container(
@@ -367,7 +390,7 @@ class SettingsView extends ConsumerWidget {
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text('Gata')),
+              child: Text(context.l10n.done)),
         ],
       ),
     );
@@ -379,13 +402,13 @@ class SettingsView extends ConsumerWidget {
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: Silk.bg,
-        title: Text('Importă backup'),
+        title: Text(context.l10n.importBackup),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-                'Lipește aici backup-ul salvat. ⚠️ Va înlocui datele actuale.',
+                context.l10n.importWarning,
                 style: TextStyle(fontSize: 13)),
             const SizedBox(height: 12),
             NeuInset(
@@ -394,8 +417,8 @@ class SettingsView extends ConsumerWidget {
               child: TextField(
                 controller: controller,
                 maxLines: 4,
-                decoration: const InputDecoration(
-                    border: InputBorder.none, hintText: 'Lipește backup-ul...'),
+                decoration: InputDecoration(
+                    border: InputBorder.none, hintText: context.l10n.pasteBackup),
               ),
             ),
           ],
@@ -403,10 +426,10 @@ class SettingsView extends ConsumerWidget {
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: Text('Anulează')),
+              child: Text(context.l10n.cancel)),
           TextButton(
               onPressed: () => Navigator.pop(context, true),
-              child: Text('Importă')),
+              child: Text(context.l10n.import)),
         ],
       ),
     );
@@ -416,8 +439,8 @@ class SettingsView extends ConsumerWidget {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         behavior: SnackBarBehavior.floating,
         content: Text(ok
-            ? 'Datele au fost restaurate! 🎉'
-            : 'Backup invalid — verifică textul.'),
+            ? context.l10n.importOk
+            : context.l10n.importFailed),
       ));
     }
   }

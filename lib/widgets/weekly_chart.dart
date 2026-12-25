@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/silk.dart';
 
 /// Grafic cu bare pentru ultimele 7 zile (minute/zi), stil Silk.
@@ -13,7 +14,8 @@ class WeeklyChart extends StatelessWidget {
     required this.goalMinutes,
   });
 
-  static const _labels = ['L', 'Ma', 'Mi', 'J', 'V', 'S', 'D'];
+  static const _labelsRo = ['L', 'Ma', 'Mi', 'J', 'V', 'S', 'D'];
+  static const _labelsEn = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +23,7 @@ class WeeklyChart extends StatelessWidget {
         .reduce((a, b) => a > b ? a : b)
         .clamp(1, 1 << 30);
     final now = DateTime.now();
+    final labels = context.l10n.localeName == 'ro' ? _labelsRo : _labelsEn;
 
     return SizedBox(
       height: 150,
@@ -42,15 +45,19 @@ class WeeklyChart extends StatelessWidget {
                   if (isToday)
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 2),
+                          horizontal: 3, vertical: 2),
                       decoration: BoxDecoration(
                           color: Silk.violet,
                           borderRadius: BorderRadius.circular(8)),
-                      child: Text('AZI',
+                      // un singur rand, oricat de lung e cuvantul in limba curenta
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(context.l10n.todayCaps,
                           style: TextStyle(
                               fontSize: 8,
                               color: Colors.white,
                               fontWeight: FontWeight.w700)),
+                      ),
                     )
                   else
                     const SizedBox(height: 16),
@@ -86,7 +93,7 @@ class WeeklyChart extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text(_labels[(weekday - 1) % 7],
+                  Text(labels[(weekday - 1) % 7],
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight:
